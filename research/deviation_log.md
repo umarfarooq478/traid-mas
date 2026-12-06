@@ -14,3 +14,10 @@ Pre-registered values (K=5, gamma=1, beta=0.5, cascade seed 0, injector ministra
 Finding contrary to the hypothesis: CARR does not change DCS top-1 (14B: identical on all 126; Nemo: 2 flips, both correct->wrong).
 
 Revision round: the pre-registration file was committed together with the first results, so the git history alone cannot prove the order; the paper states this.
+
+## Answer parser (post-hoc, after all runs)
+The official Who&When regex `Step Number:\s*\**\s*(\d+)` fails on `**Step Number:** **6**` and `Step Number: Step 4`.
+It left 5/126 (14B) and 10/126 (Nemo) All-at-Once answers without a step, and 27/126 numbered All-at-Once answers (Nemo).
+`scripts/reparse_baselines.py` re-parses the stored raw answers with a permissive fallback (`src/traid/baselines.py:parse_agent_step`),
+keeping the official parse in `step_official`/`agent_official`. All comparisons use the robust parse; Table "repro" keeps the official parse.
+Effect: AAO 14B 14.3 -> 15.1; numbered AAO 14B 31.0 -> 34.1, Nemo 22.2 -> 30.2. DCS vs numbered AAO (14B) moves from +9.5 (p=0.065) to +6.3 (p=0.23).

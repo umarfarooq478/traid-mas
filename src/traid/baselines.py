@@ -28,10 +28,24 @@ class Cost:
         return {"calls": self.calls, "in_tok": self.in_tok, "out_tok": self.out_tok, "latency_s": round(self.latency, 3)}
 
 
-def parse_agent_step(text: str):
+def parse_agent_step_official(text: str):
+    """Regexes of the official Who&When script."""
     a = re.search(r"Agent Name:\s*\**\s*([\w\-\(\) ]+?)\s*\**\s*(?:\n|$)", text, re.I)
     s = re.search(r"Step Number:\s*\**\s*(\d+)", text, re.I)
     return (a.group(1).strip() if a else None), (int(s.group(1)) if s else None)
+
+
+def parse_agent_step(text: str):
+    """Official regexes first; if they fail, accept markdown around the field ('**Step Number:** **6**')
+    and an echoed step label ('Step Number: Step 4'), which the official regexes reject."""
+    agent, step = parse_agent_step_official(text)
+    if agent is None:
+        m = re.search(r"Agent Name[\s*:`]*([A-Za-z][\w\-]*)", text, re.I)
+        agent = m.group(1) if m else None
+    if step is None:
+        m = re.search(r"Step Number[\s*:`]*(?:Step\s*)?(\d+)", text, re.I)
+        step = int(m.group(1)) if m else None
+    return agent, step
 
 
 def all_at_once(llm, tr: Trajectory, with_gt=True, numbered=False, obs="L0"):

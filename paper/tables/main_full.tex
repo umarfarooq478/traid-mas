@@ -8,9 +8,10 @@
 \toprule
 Method & Agent & Step & 95\% CI & Acc@$\pm$1 & Top-3 & RTR & WRE$\downarrow$ & Calls & Tokens & $p$ vs AAO \\
 \midrule
-All-at-Once~\cite{zhang2025whowhen} & 52.4 & 14.3 & [7.9, 20.6] & 38.9 & 14.3 & 48.4 & 25.7 & 1.0 & 4.1k & -- \\
-DCS top-1 (ours) & 57.1 & 40.5 & [31.7, 49.2] & 56.3 & 71.4 & 90.5 & 21.7 & 1.0 & 4.0k & $<$0.001 \\
-\textbf{DCS + CARR (ours)} & 57.1 & 40.5 & [31.7, 49.2] & 56.3 & 70.6 & 90.5 & 21.7 & 1.0 & 4.0k & $<$0.001 \\
+All-at-Once~\cite{zhang2025whowhen} & 57.1 & 15.1 & [8.7, 21.4] & 42.9 & 15.1 & 49.2 & 25.3 & 1.0 & 4.1k & -- \\
+All-at-Once + step numbers & 52.4 & 34.1 & [25.4, 42.1] & 50.8 & 34.1 & 68.3 & 16.4 & 1.0 & 4.2k & $<$0.001 \\
+\textbf{DCS (ours)} & 57.1 & 40.5 & [31.7, 49.2] & 56.3 & 71.4 & 90.5 & 21.7 & 1.0 & 4.0k & $<$0.001 \\
+DCS + CARR (no effect) & 57.1 & 40.5 & [31.7, 49.2] & 56.3 & 70.6 & 90.5 & 21.7 & 1.0 & 4.0k & $<$0.001 \\
 \bottomrule
 \end{tabular}
 \end{table*}

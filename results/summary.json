@@ -1,31 +1,59 @@
 [
  {
   "run": "ministral-14b-latest/cascade_alg_aao_gt1_L0",
-  "n": 58,
-  "agent_s": 46.55,
-  "agent_l": 46.55,
-  "step_s": 6.9,
-  "step_l": 10.34,
-  "tol1": 31.03,
-  "tol2": 46.55,
-  "tol3": 70.69,
-  "top3": 6.9,
-  "rtr": 31.03,
-  "late": 68.97,
-  "distract": 13.79,
-  "reexec": 17.9,
+  "n": 111,
+  "agent_s": 45.05,
+  "agent_l": 45.05,
+  "step_s": 9.91,
+  "step_l": 12.61,
+  "tol1": 35.14,
+  "tol2": 51.35,
+  "tol3": 72.97,
+  "top3": 9.91,
+  "rtr": 34.23,
+  "late": 65.77,
+  "distract": 11.71,
+  "reexec": 18.19,
   "step_s_ci": [
-   1.7,
-   13.8
+   4.5,
+   15.3
   ],
   "agent_s_ci": [
-   34.5,
-   60.3
+   36.0,
+   54.1
   ],
   "calls": 1,
-  "in_tok": 3076.69,
-  "out_tok": 462.19,
-  "latency_s": 5.94
+  "in_tok": 3656.85,
+  "out_tok": 432.64,
+  "latency_s": 5.22
+ },
+ {
+  "run": "ministral-14b-latest/cascade_alg_aao_idx_gt1_L0",
+  "n": 111,
+  "agent_s": 44.14,
+  "agent_l": 44.14,
+  "step_s": 21.62,
+  "step_l": 21.62,
+  "tol1": 42.34,
+  "tol2": 63.06,
+  "tol3": 72.07,
+  "top3": 21.62,
+  "rtr": 38.74,
+  "late": 61.26,
+  "distract": 48.65,
+  "reexec": 13.64,
+  "step_s_ci": [
+   14.4,
+   29.7
+  ],
+  "agent_s_ci": [
+   35.1,
+   54.1
+  ],
+  "calls": 1,
+  "in_tok": 3691.34,
+  "out_tok": 439.97,
+  "latency_s": 5.4
  },
  {
   "run": "ministral-14b-latest/cascade_alg_dcs_top1_gt1_L0",
@@ -170,29 +198,137 @@
  {
   "run": "ministral-14b-latest/orig_alg_aao_gt1_L0",
   "n": 126,
+  "agent_s": 57.14,
+  "agent_l": 57.14,
+  "step_s": 15.08,
+  "step_l": 16.67,
+  "tol1": 42.86,
+  "tol2": 58.73,
+  "tol3": 72.22,
+  "top3": 15.08,
+  "rtr": 49.21,
+  "late": 50.79,
+  "reexec": 25.3,
+  "step_s_ci": [
+   8.7,
+   21.4
+  ],
+  "agent_s_ci": [
+   48.4,
+   65.9
+  ],
+  "calls": 1,
+  "in_tok": 3677.44,
+  "out_tok": 465.14,
+  "latency_s": 5.49
+ },
+ {
+  "run": "ministral-14b-latest/orig_alg_aao_gt1_L0_rerun",
+  "n": 20,
+  "agent_s": 50.0,
+  "agent_l": 50.0,
+  "step_s": 20.0,
+  "step_l": 25.0,
+  "tol1": 35.0,
+  "tol2": 45.0,
+  "tol3": 55.0,
+  "top3": 20.0,
+  "rtr": 65.0,
+  "late": 35.0,
+  "reexec": 27.69,
+  "step_s_ci": [
+   5.0,
+   40.0
+  ],
+  "agent_s_ci": [
+   30.0,
+   70.0
+  ],
+  "calls": 1,
+  "in_tok": 2934.2,
+  "out_tok": 396.45,
+  "latency_s": 4.31
+ },
+ {
+  "run": "ministral-14b-latest/orig_alg_aao_idx_gt1_L0",
+  "n": 126,
   "agent_s": 52.38,
   "agent_l": 52.38,
-  "step_s": 14.29,
-  "step_l": 15.87,
-  "tol1": 38.89,
-  "tol2": 54.76,
-  "tol3": 68.25,
-  "top3": 14.29,
-  "rtr": 48.41,
-  "late": 51.59,
-  "reexec": 25.72,
+  "step_s": 34.13,
+  "step_l": 34.13,
+  "tol1": 50.79,
+  "tol2": 65.08,
+  "tol3": 73.02,
+  "top3": 34.13,
+  "rtr": 68.25,
+  "late": 31.75,
+  "reexec": 16.39,
   "step_s_ci": [
-   7.9,
-   20.6
+   25.4,
+   42.1
   ],
   "agent_s_ci": [
    43.7,
    61.1
   ],
   "calls": 1,
-  "in_tok": 3677.44,
-  "out_tok": 465.14,
-  "latency_s": 5.49
+  "in_tok": 3711.97,
+  "out_tok": 471.46,
+  "latency_s": 5.05
+ },
+ {
+  "run": "ministral-14b-latest/orig_alg_bs_gt1_L0",
+  "n": 60,
+  "agent_s": 35.0,
+  "agent_l": 35.0,
+  "step_s": 20.0,
+  "step_l": 20.0,
+  "tol1": 45.0,
+  "tol2": 65.0,
+  "tol3": 75.0,
+  "top3": 20.0,
+  "rtr": 55.0,
+  "late": 45.0,
+  "reexec": 18.75,
+  "step_s_ci": [
+   10.0,
+   30.0
+  ],
+  "agent_s_ci": [
+   23.3,
+   48.3
+  ],
+  "calls": 3.4,
+  "in_tok": 6733.4,
+  "out_tok": 10.27,
+  "latency_s": 2.71
+ },
+ {
+  "run": "ministral-14b-latest/orig_alg_dcs1_gt1_L0",
+  "n": 126,
+  "agent_s": 60.32,
+  "agent_l": 60.32,
+  "step_s": 44.44,
+  "step_l": 44.44,
+  "tol1": 57.14,
+  "tol2": 64.29,
+  "tol3": 72.22,
+  "top3": 44.44,
+  "rtr": 83.33,
+  "late": 16.67,
+  "reexec": 17.2,
+  "step_s_ci": [
+   35.7,
+   53.2
+  ],
+  "agent_s_ci": [
+   51.6,
+   69.0
+  ],
+  "calls": 1,
+  "in_tok": 3643.97,
+  "out_tok": 173.19,
+  "latency_s": 2.45
  },
  {
   "run": "ministral-14b-latest/orig_alg_dcs_top1_gt1_L0",
@@ -330,171 +466,443 @@
   "latency_s": 4.67
  },
  {
-  "run": "open-mistral-nemo/cascade_alg_dcs_top1_gt1_L0",
-  "n": 48,
-  "agent_s": 62.5,
-  "agent_l": 62.5,
-  "step_s": 31.25,
-  "step_l": 31.25,
-  "tol1": 43.75,
-  "tol2": 64.58,
-  "tol3": 77.08,
-  "top3": 79.17,
+  "run": "ministral-14b-latest/orig_hand_aao_gt1_L0",
+  "n": 57,
+  "agent_s": 63.16,
+  "agent_l": 63.16,
+  "step_s": 3.51,
+  "step_l": 3.51,
+  "tol1": 10.53,
+  "tol2": 26.32,
+  "tol3": 29.82,
+  "top3": 3.51,
   "rtr": 66.67,
   "late": 33.33,
-  "distract": 16.67,
-  "reexec": 14.86,
+  "reexec": 28.08,
   "step_s_ci": [
-   18.8,
-   43.8
+   0.0,
+   8.8
   ],
   "agent_s_ci": [
-   47.9,
-   77.1
+   50.9,
+   75.4
   ],
   "calls": 1,
-  "in_tok": 3122.67,
-  "out_tok": 444.94,
-  "latency_s": 7.33
+  "in_tok": 17971.46,
+  "out_tok": 459.56,
+  "latency_s": 6.06
+ },
+ {
+  "run": "ministral-14b-latest/orig_hand_dcs_top1_gt1_L0",
+  "n": 57,
+  "agent_s": 26.32,
+  "agent_l": 64.91,
+  "step_s": 5.26,
+  "step_l": 5.26,
+  "tol1": 10.53,
+  "tol2": 21.05,
+  "tol3": 33.33,
+  "top3": 19.3,
+  "rtr": 85.96,
+  "late": 14.04,
+  "reexec": 27.38,
+  "step_s_ci": [
+   0.0,
+   10.5
+  ],
+  "agent_s_ci": [
+   15.8,
+   38.6
+  ],
+  "calls": 1,
+  "in_tok": 18111.02,
+  "out_tok": 392.19,
+  "latency_s": 5.51
+ },
+ {
+  "run": "ministral-14b-latest/orig_hand_dcs_earliest_gt1_L0",
+  "n": 57,
+  "agent_s": 28.07,
+  "agent_l": 66.67,
+  "step_s": 3.51,
+  "step_l": 3.51,
+  "tol1": 8.77,
+  "tol2": 19.3,
+  "tol3": 33.33,
+  "top3": 15.79,
+  "rtr": 89.47,
+  "late": 10.53,
+  "reexec": 28.23,
+  "step_s_ci": [
+   0.0,
+   8.8
+  ],
+  "agent_s_ci": [
+   17.5,
+   40.4
+  ],
+  "calls": 1,
+  "in_tok": 18111.02,
+  "out_tok": 392.19,
+  "latency_s": 5.51
+ },
+ {
+  "run": "ministral-14b-latest/orig_hand_dcs_origin_gt1_L0",
+  "n": 57,
+  "agent_s": 28.07,
+  "agent_l": 66.67,
+  "step_s": 5.26,
+  "step_l": 5.26,
+  "tol1": 10.53,
+  "tol2": 19.3,
+  "tol3": 33.33,
+  "top3": 19.3,
+  "rtr": 89.47,
+  "late": 10.53,
+  "reexec": 27.99,
+  "step_s_ci": [
+   0.0,
+   10.5
+  ],
+  "agent_s_ci": [
+   17.5,
+   40.4
+  ],
+  "calls": 1,
+  "in_tok": 18111.02,
+  "out_tok": 392.19,
+  "latency_s": 5.51
+ },
+ {
+  "run": "ministral-14b-latest/orig_hand_carr_temporal_gt1_L0",
+  "n": 57,
+  "agent_s": 26.32,
+  "agent_l": 64.91,
+  "step_s": 5.26,
+  "step_l": 5.26,
+  "tol1": 10.53,
+  "tol2": 21.05,
+  "tol3": 33.33,
+  "top3": 17.54,
+  "rtr": 85.96,
+  "late": 14.04,
+  "reexec": 27.38,
+  "step_s_ci": [
+   0.0,
+   10.5
+  ],
+  "agent_s_ci": [
+   15.8,
+   38.6
+  ],
+  "calls": 1,
+  "in_tok": 18111.02,
+  "out_tok": 392.19,
+  "latency_s": 5.51
+ },
+ {
+  "run": "ministral-14b-latest/orig_hand_carr_gt1_L0",
+  "n": 57,
+  "agent_s": 26.32,
+  "agent_l": 64.91,
+  "step_s": 5.26,
+  "step_l": 5.26,
+  "tol1": 10.53,
+  "tol2": 21.05,
+  "tol3": 33.33,
+  "top3": 15.79,
+  "rtr": 85.96,
+  "late": 14.04,
+  "reexec": 27.38,
+  "step_s_ci": [
+   0.0,
+   10.5
+  ],
+  "agent_s_ci": [
+   15.8,
+   38.6
+  ],
+  "calls": 1,
+  "in_tok": 18111.02,
+  "out_tok": 392.19,
+  "latency_s": 5.51
+ },
+ {
+  "run": "open-mistral-nemo/cascade_alg_aao_gt1_L0",
+  "n": 111,
+  "agent_s": 53.15,
+  "agent_l": 53.15,
+  "step_s": 9.91,
+  "step_l": 11.71,
+  "tol1": 39.64,
+  "tol2": 63.96,
+  "tol3": 80.18,
+  "top3": 9.91,
+  "rtr": 39.64,
+  "late": 60.36,
+  "distract": 15.32,
+  "reexec": 17.01,
+  "step_s_ci": [
+   4.5,
+   16.2
+  ],
+  "agent_s_ci": [
+   44.1,
+   62.2
+  ],
+  "calls": 1,
+  "in_tok": 3656.85,
+  "out_tok": 583.76,
+  "latency_s": 5.96
+ },
+ {
+  "run": "open-mistral-nemo/cascade_alg_aao_idx_gt1_L0",
+  "n": 111,
+  "agent_s": 53.15,
+  "agent_l": 53.15,
+  "step_s": 26.13,
+  "step_l": 26.13,
+  "tol1": 44.14,
+  "tol2": 66.67,
+  "tol3": 77.48,
+  "top3": 26.13,
+  "rtr": 43.24,
+  "late": 56.76,
+  "distract": 36.94,
+  "reexec": 11.18,
+  "step_s_ci": [
+   18.0,
+   35.1
+  ],
+  "agent_s_ci": [
+   44.1,
+   62.2
+  ],
+  "calls": 1,
+  "in_tok": 3691.34,
+  "out_tok": 586.42,
+  "latency_s": 5.39
+ },
+ {
+  "run": "open-mistral-nemo/cascade_alg_dcs_top1_gt1_L0",
+  "n": 111,
+  "agent_s": 58.56,
+  "agent_l": 58.56,
+  "step_s": 37.84,
+  "step_l": 37.84,
+  "tol1": 53.15,
+  "tol2": 67.57,
+  "tol3": 80.18,
+  "top3": 71.17,
+  "rtr": 72.07,
+  "late": 27.93,
+  "distract": 14.41,
+  "reexec": 13.6,
+  "step_s_ci": [
+   29.7,
+   46.8
+  ],
+  "agent_s_ci": [
+   49.5,
+   67.6
+  ],
+  "calls": 1,
+  "in_tok": 3623.34,
+  "out_tok": 437.94,
+  "latency_s": 5.74
  },
  {
   "run": "open-mistral-nemo/cascade_alg_dcs_earliest_gt1_L0",
-  "n": 48,
-  "agent_s": 45.83,
-  "agent_l": 45.83,
-  "step_s": 27.08,
-  "step_l": 27.08,
-  "tol1": 50.0,
-  "tol2": 68.75,
-  "tol3": 77.08,
-  "top3": 77.08,
-  "rtr": 91.67,
-  "late": 8.33,
-  "distract": 4.17,
-  "reexec": 21.18,
+  "n": 111,
+  "agent_s": 50.45,
+  "agent_l": 50.45,
+  "step_s": 33.33,
+  "step_l": 33.33,
+  "tol1": 57.66,
+  "tol2": 68.47,
+  "tol3": 77.48,
+  "top3": 72.97,
+  "rtr": 93.69,
+  "late": 6.31,
+  "distract": 2.7,
+  "reexec": 20.56,
   "step_s_ci": [
-   14.6,
-   39.6
+   24.3,
+   41.4
   ],
   "agent_s_ci": [
-   33.3,
-   60.4
+   41.4,
+   59.5
   ],
   "calls": 1,
-  "in_tok": 3122.67,
-  "out_tok": 444.94,
-  "latency_s": 7.33
+  "in_tok": 3623.34,
+  "out_tok": 437.94,
+  "latency_s": 5.74
  },
  {
   "run": "open-mistral-nemo/cascade_alg_dcs_origin_gt1_L0",
-  "n": 48,
-  "agent_s": 52.08,
-  "agent_l": 52.08,
-  "step_s": 29.17,
-  "step_l": 29.17,
-  "tol1": 50.0,
-  "tol2": 72.92,
-  "tol3": 81.25,
-  "top3": 79.17,
-  "rtr": 83.33,
-  "late": 16.67,
-  "distract": 8.33,
-  "reexec": 18.17,
+  "n": 111,
+  "agent_s": 53.15,
+  "agent_l": 53.15,
+  "step_s": 32.43,
+  "step_l": 32.43,
+  "tol1": 54.95,
+  "tol2": 68.47,
+  "tol3": 78.38,
+  "top3": 71.17,
+  "rtr": 85.59,
+  "late": 14.41,
+  "distract": 5.41,
+  "reexec": 19.84,
   "step_s_ci": [
-   16.7,
-   41.7
+   24.3,
+   41.4
   ],
   "agent_s_ci": [
-   37.5,
-   66.7
+   44.1,
+   62.2
   ],
   "calls": 1,
-  "in_tok": 3122.67,
-  "out_tok": 444.94,
-  "latency_s": 7.33
+  "in_tok": 3623.34,
+  "out_tok": 437.94,
+  "latency_s": 5.74
  },
  {
   "run": "open-mistral-nemo/cascade_alg_carr_temporal_gt1_L0",
-  "n": 48,
-  "agent_s": 60.42,
-  "agent_l": 60.42,
-  "step_s": 29.17,
-  "step_l": 29.17,
-  "tol1": 41.67,
-  "tol2": 64.58,
-  "tol3": 77.08,
-  "top3": 75.0,
-  "rtr": 68.75,
-  "late": 31.25,
-  "distract": 16.67,
-  "reexec": 15.69,
+  "n": 111,
+  "agent_s": 58.56,
+  "agent_l": 58.56,
+  "step_s": 36.94,
+  "step_l": 36.94,
+  "tol1": 53.15,
+  "tol2": 68.47,
+  "tol3": 79.28,
+  "top3": 69.37,
+  "rtr": 73.87,
+  "late": 26.13,
+  "distract": 13.51,
+  "reexec": 14.18,
   "step_s_ci": [
-   16.7,
-   43.8
+   27.9,
+   45.9
   ],
   "agent_s_ci": [
-   45.8,
-   75.0
+   49.5,
+   67.6
   ],
   "calls": 1,
-  "in_tok": 3122.67,
-  "out_tok": 444.94,
-  "latency_s": 7.33
+  "in_tok": 3623.34,
+  "out_tok": 437.94,
+  "latency_s": 5.74
  },
  {
   "run": "open-mistral-nemo/cascade_alg_carr_gt1_L0",
-  "n": 48,
-  "agent_s": 62.5,
-  "agent_l": 62.5,
-  "step_s": 31.25,
-  "step_l": 31.25,
-  "tol1": 43.75,
-  "tol2": 64.58,
-  "tol3": 77.08,
-  "top3": 72.92,
-  "rtr": 66.67,
-  "late": 33.33,
-  "distract": 16.67,
-  "reexec": 14.86,
+  "n": 111,
+  "agent_s": 58.56,
+  "agent_l": 58.56,
+  "step_s": 37.84,
+  "step_l": 37.84,
+  "tol1": 53.15,
+  "tol2": 68.47,
+  "tol3": 80.18,
+  "top3": 67.57,
+  "rtr": 72.07,
+  "late": 27.93,
+  "distract": 14.41,
+  "reexec": 13.6,
   "step_s_ci": [
-   18.8,
-   43.8
+   29.7,
+   46.8
   ],
   "agent_s_ci": [
-   47.9,
-   77.1
+   49.5,
+   67.6
   ],
   "calls": 1,
-  "in_tok": 3122.67,
-  "out_tok": 444.94,
-  "latency_s": 7.33
+  "in_tok": 3623.34,
+  "out_tok": 437.94,
+  "latency_s": 5.74
  },
  {
   "run": "open-mistral-nemo/orig_alg_aao_gt1_L0",
   "n": 126,
-  "agent_s": 49.21,
-  "agent_l": 49.21,
-  "step_s": 13.49,
-  "step_l": 14.29,
-  "tol1": 33.33,
-  "tol2": 55.56,
-  "tol3": 72.22,
-  "top3": 13.49,
-  "rtr": 50.79,
-  "late": 49.21,
-  "reexec": 23.34,
+  "agent_s": 53.97,
+  "agent_l": 53.97,
+  "step_s": 14.29,
+  "step_l": 15.08,
+  "tol1": 37.3,
+  "tol2": 60.32,
+  "tol3": 76.98,
+  "top3": 14.29,
+  "rtr": 53.17,
+  "late": 46.83,
+  "reexec": 23.08,
   "step_s_ci": [
    7.9,
-   19.0
+   20.6
   ],
   "agent_s_ci": [
-   40.5,
-   57.9
+   44.4,
+   62.7
   ],
   "calls": 1,
   "in_tok": 3677.44,
   "out_tok": 641.58,
   "latency_s": 10.23
+ },
+ {
+  "run": "open-mistral-nemo/orig_alg_aao_idx_gt1_L0",
+  "n": 126,
+  "agent_s": 56.35,
+  "agent_l": 56.35,
+  "step_s": 30.16,
+  "step_l": 30.16,
+  "tol1": 47.62,
+  "tol2": 62.7,
+  "tol3": 74.6,
+  "top3": 30.16,
+  "rtr": 63.49,
+  "late": 36.51,
+  "reexec": 17.41,
+  "step_s_ci": [
+   22.2,
+   38.9
+  ],
+  "agent_s_ci": [
+   47.6,
+   65.1
+  ],
+  "calls": 1,
+  "in_tok": 3711.97,
+  "out_tok": 612.79,
+  "latency_s": 6.58
+ },
+ {
+  "run": "open-mistral-nemo/orig_alg_dcs1_gt1_L0",
+  "n": 126,
+  "agent_s": 61.11,
+  "agent_l": 61.11,
+  "step_s": 44.44,
+  "step_l": 44.44,
+  "tol1": 57.94,
+  "tol2": 65.08,
+  "tol3": 76.98,
+  "top3": 44.44,
+  "rtr": 87.3,
+  "late": 12.7,
+  "reexec": 19.15,
+  "step_s_ci": [
+   35.7,
+   52.4
+  ],
+  "agent_s_ci": [
+   52.4,
+   69.0
+  ],
+  "calls": 1,
+  "in_tok": 3643.97,
+  "out_tok": 195.79,
+  "latency_s": 2.52
  },
  {
   "run": "open-mistral-nemo/orig_alg_dcs_top1_gt1_L0",
@@ -630,5 +1038,167 @@
   "in_tok": 3643.97,
   "out_tok": 440.73,
   "latency_s": 5.7
+ },
+ {
+  "run": "open-mistral-nemo/orig_hand_aao_gt1_L0",
+  "n": 57,
+  "agent_s": 64.91,
+  "agent_l": 64.91,
+  "step_s": 3.51,
+  "step_l": 3.51,
+  "tol1": 10.53,
+  "tol2": 29.82,
+  "tol3": 33.33,
+  "top3": 3.51,
+  "rtr": 73.68,
+  "late": 26.32,
+  "reexec": 29.45,
+  "step_s_ci": [
+   0.0,
+   8.8
+  ],
+  "agent_s_ci": [
+   52.6,
+   77.2
+  ],
+  "calls": 1,
+  "in_tok": 17971.46,
+  "out_tok": 542.93,
+  "latency_s": 6.57
+ },
+ {
+  "run": "open-mistral-nemo/orig_hand_dcs_top1_gt1_L0",
+  "n": 57,
+  "agent_s": 29.82,
+  "agent_l": 78.95,
+  "step_s": 3.51,
+  "step_l": 7.02,
+  "tol1": 19.3,
+  "tol2": 29.82,
+  "tol3": 35.09,
+  "top3": 19.3,
+  "rtr": 77.19,
+  "late": 22.81,
+  "reexec": 27.77,
+  "step_s_ci": [
+   0.0,
+   8.8
+  ],
+  "agent_s_ci": [
+   17.5,
+   42.1
+  ],
+  "calls": 1,
+  "in_tok": 18111.02,
+  "out_tok": 422,
+  "latency_s": 5.2
+ },
+ {
+  "run": "open-mistral-nemo/orig_hand_dcs_earliest_gt1_L0",
+  "n": 57,
+  "agent_s": 31.58,
+  "agent_l": 73.68,
+  "step_s": 3.51,
+  "step_l": 3.51,
+  "tol1": 15.79,
+  "tol2": 22.81,
+  "tol3": 28.07,
+  "top3": 15.79,
+  "rtr": 85.96,
+  "late": 14.04,
+  "reexec": 30.75,
+  "step_s_ci": [
+   0.0,
+   8.8
+  ],
+  "agent_s_ci": [
+   19.3,
+   43.9
+  ],
+  "calls": 1,
+  "in_tok": 18111.02,
+  "out_tok": 422,
+  "latency_s": 5.2
+ },
+ {
+  "run": "open-mistral-nemo/orig_hand_dcs_origin_gt1_L0",
+  "n": 57,
+  "agent_s": 29.82,
+  "agent_l": 71.93,
+  "step_s": 3.51,
+  "step_l": 5.26,
+  "tol1": 17.54,
+  "tol2": 26.32,
+  "tol3": 29.82,
+  "top3": 19.3,
+  "rtr": 82.46,
+  "late": 17.54,
+  "reexec": 31.03,
+  "step_s_ci": [
+   0.0,
+   8.8
+  ],
+  "agent_s_ci": [
+   17.5,
+   42.1
+  ],
+  "calls": 1,
+  "in_tok": 18111.02,
+  "out_tok": 422,
+  "latency_s": 5.2
+ },
+ {
+  "run": "open-mistral-nemo/orig_hand_carr_temporal_gt1_L0",
+  "n": 57,
+  "agent_s": 29.82,
+  "agent_l": 75.44,
+  "step_s": 3.51,
+  "step_l": 5.26,
+  "tol1": 19.3,
+  "tol2": 28.07,
+  "tol3": 31.58,
+  "top3": 14.04,
+  "rtr": 78.95,
+  "late": 21.05,
+  "reexec": 27.44,
+  "step_s_ci": [
+   0.0,
+   8.8
+  ],
+  "agent_s_ci": [
+   17.5,
+   42.1
+  ],
+  "calls": 1,
+  "in_tok": 18111.02,
+  "out_tok": 422,
+  "latency_s": 5.2
+ },
+ {
+  "run": "open-mistral-nemo/orig_hand_carr_gt1_L0",
+  "n": 57,
+  "agent_s": 29.82,
+  "agent_l": 78.95,
+  "step_s": 3.51,
+  "step_l": 7.02,
+  "tol1": 19.3,
+  "tol2": 29.82,
+  "tol3": 35.09,
+  "top3": 19.3,
+  "rtr": 77.19,
+  "late": 22.81,
+  "reexec": 27.77,
+  "step_s_ci": [
+   0.0,
+   8.8
+  ],
+  "agent_s_ci": [
+   17.5,
+   42.1
+  ],
+  "calls": 1,
+  "in_tok": 18111.02,
+  "out_tok": 422,
+  "latency_s": 5.2
  }
 ]

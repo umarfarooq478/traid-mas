@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FIG = ROOT / "paper" / "figures"; FIG.mkdir(parents=True, exist_ok=True)
 A = json.loads((ROOT / "results" / "analysis.json").read_text(encoding="utf-8"))
 plt.rcParams.update({"font.size": 8, "font.family": "serif", "axes.spines.top": False, "axes.spines.right": False})
-LBL = {"aao": "AAO", "sbs": "SBS", "bs": "BS", "dcs_top1": "DCS", "carr": "DCS+CARR", "dcs_earliest": "earliest", "dcs_origin": "origin tag", "carr_temporal": "CARR-temp."}
+LBL = {"aao": "AAO", "aao_idx": "AAO (num.)", "dcs1": "DCS K=1", "sbs": "SBS", "bs": "BS", "dcs_top1": "DCS", "carr": "DCS+CARR", "dcs_earliest": "earliest", "dcs_origin": "origin tag", "carr_temporal": "CARR-temp."}
 C_BASE, C_OURS = "#8a8f98", "#1f5fa8"
 
 # Fig 2: accuracy and rollback-trigger rate on the paired subset (or full set)
