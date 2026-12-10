@@ -54,3 +54,23 @@ Quantitative claims taken from the author's proposal and cited in the new introd
 (Cemri et al.: 1,600+ traces, 7 frameworks, 14 modes, kappa=0.88; Huang et al.: 5-12% vs 24%, 96.4%;
 TAMAS: 300 instances, six attack types; Elephant: 220 traces, 16%->28-30% step, 51%->62% agent, kappa=0.64;
 MASC: up to 8.47% AUC) were not re-read from the source PDFs in this pass. [TBD: author to confirm]
+
+## Workshop paper (paper_short/refs.bib), venue check 2026-12-10
+Sources checked: Crossref (by title), arXiv API, the papers' own text, and conference-page search listings. DBLP did not respond from this session.
+
+**Updated to the published version**
+- wang2026dcfa: EMNLP 2026, pp. 42999--43025, doi 10.18653/2026.emnlp-main.1887 (Crossref).
+- tyen2024cannot: Findings of ACL 2024, doi 10.18653/v1/2024.findings-acl.826 (Crossref).
+- zheng2024processbench: ACL 2025 long, doi 10.18653/v1/2025.acl-long.50 (Crossref).
+- liu2026whowhenpro: NeurIPS 2026, Track on Evaluations and Datasets. Stated in the paper's own footer (arXiv v2).
+- ma2025dover: ICLR 2026. Found as an iclr.cc poster listing in search; the page itself could not be opened from here.
+
+**Already published in the bib:** zhang2025whowhen (ICML 2025), cemri2025why (NeurIPS 2025), zhang2026agentracer (ICLR 2026), chen2026elephant (ACL 2026), zheng2023judging (NeurIPS 2023).
+
+**Still preprints (no venue found)**
+- West et al. (A2P), GraphTracer, CHIEF: no venue found.
+- The Oct--Dec 2026 papers (Tracedown, CoLFA, SIRCA, Cascade/DuoTrace, EMFA, BLADE, AIG, DeFA, SOAP, MASPrism, Auditing, EDGE).
+
+**[TBD: author to confirm]**
+- in2026mpbench appears on an icml.cc 2026 virtual page. Who&When Pro (a NeurIPS paper) appears on the same site, so this may be an ICML workshop listing rather than the main conference. It is kept as arXiv until confirmed.
+- EMFA carries an AAAI-27 copyright line, but no acceptance listing was found.
