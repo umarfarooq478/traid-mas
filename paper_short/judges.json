@@ -1,6 +1,6 @@
 [
-  {"key": "gptA", "model": "TBD-gpt-a", "short": "GPT-A"},
-  {"key": "gptB", "model": "TBD-gpt-b", "short": "GPT-B"},
-  {"key": "m14", "model": "ministral-14b-latest", "short": "Min.-14B"},
-  {"key": "nemo", "model": "open-mistral-nemo", "short": "Nemo-12B"}
+  {"key": "gptA", "model": "TBD-gpt-a", "short": "GPT-A", "main": true},
+  {"key": "gptB", "model": "TBD-gpt-b", "short": "GPT-B", "main": true},
+  {"key": "m14", "model": "ministral-14b-latest", "short": "Ministral-14B", "main": false},
+  {"key": "nemo", "model": "open-mistral-nemo", "short": "Nemo-12B", "main": false}
 ]

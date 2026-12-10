@@ -1,0 +1,12 @@
+[
+  {"method": "All-at-Once", "cite": "wang2026dcfa", "judge": "GPT-5", "train_free": "yes", "calls": "1", "gt": "yes", "alg": "15.9", "hand": "3.5",
+   "source": "DCFA arXiv 2609.04749, main results table, GPT-5 row, All-at-Once columns"},
+  {"method": "DCFA", "cite": "wang2026dcfa", "judge": "GPT-5", "train_free": "yes", "calls": "$\\sim$6.5", "gt": "yes", "alg": "47.6", "hand": "24.1",
+   "source": "DCFA arXiv 2609.04749, main results table, GPT-5 row (2 global + ~4.5 local calls)"},
+  {"method": "SIRCA", "cite": "jiang2026sirca", "judge": "GPT-5.6-sol", "train_free": "yes", "calls": "many", "gt": "yes", "alg": "42.1", "hand": "27.6",
+   "source": "SIRCA arXiv 2611.38588, per-backbone table, GPT-5.6-sol row"},
+  {"method": "AIG", "cite": "bakish2026aig", "judge": "GPT-5.6-sol", "train_free": "yes", "calls": "agentic", "gt": "yes", "alg": "51.6", "hand": "24.1",
+   "source": "Adaptive Influence Graphs arXiv 2608.24361, with-GT table, GPT-5.6-sol row"},
+  {"method": "EMFA", "cite": "liao2026emfa", "judge": "GPT-4o", "train_free": "yes", "calls": "several", "gt": "no", "alg": "50.0", "hand": "32.8",
+   "source": "EMFA arXiv 2610.11600, Table 1, GPT-4o (no ground truth)"}
+]

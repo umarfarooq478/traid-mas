@@ -1,0 +1,21 @@
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Ministral-14B} & \multicolumn{2}{c}{Nemo-12B} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+Method & Alg. & Hand & Alg. & Hand \\
+\midrule
+Always step 0 & 15.9 & 0.0 & 15.9 & 0.0 \\
+Random step (expected) & 12.0 & 4.2 & 12.0 & 4.2 \\
+\midrule
+AAO (official) & 15.1 & 3.5 & 14.3 & 3.5 \\
+AAO, numbered log & 34.1 & \tbd & 30.2 & \tbd \\
+\quad + ``earliest error'' sentence & \tbd & \tbd & \tbd & \tbd \\
+\midrule
+DCS, single step ($K{=}1$) & 44.4 & \tbd & 44.4 & \tbd \\
+DCS (top-1 of $K{=}5$) & 40.5 & 5.3 & 41.3 & 3.5 \\
+DCS, earliest candidate & 38.9 & 3.5 & 33.3 & 3.5 \\
+DCS + CARR (initial weights) & 40.5 & 5.3 & 39.7 & 3.5 \\
+\midrule
+\textbf{CARMA} (DCS + CARR) & \tbd & \tbd & \tbd & \tbd \\
+\bottomrule
+\end{tabular}
