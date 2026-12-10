@@ -15,3 +15,10 @@ logs/
 *.fdb_latexmk
 *.fls
 submission/26I-7832_MuhammadUmarFarooq/
+paper_short/*.aux
+paper_short/*.log
+paper_short/*.bbl
+paper_short/*.blg
+paper_short/*.fls
+paper_short/*.fdb_latexmk
+paper_short/*.out

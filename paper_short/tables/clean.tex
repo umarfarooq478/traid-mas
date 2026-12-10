@@ -1,0 +1,17 @@
+\begin{tabular}{lcccc}
+\toprule
+Method & GPT-A & GPT-B & Min.-14B & Nemo-12B \\
+\midrule
+Always step 0 & 15.9 & 15.9 & 15.9 & 15.9 \\
+Random step (expected) & 12.0 & 12.0 & 12.0 & 12.0 \\
+\midrule
+AAO (official, unnumbered) & \tbd & \tbd & 15.1 & 14.3 \\
+AAO, numbered log & \tbd & \tbd & 34.1 & 30.2 \\
+\quad + ``earliest error'' sentence & \tbd & \tbd & \tbd & \tbd \\
+\midrule
+DCS ($K{=}1$) & \tbd & \tbd & 44.4 & 44.4 \\
+DCS ($K{=}5$, top-1) & \tbd & \tbd & 40.5 & 41.3 \\
+DCS + CARR (lexical APG, original) & \tbd & \tbd & 40.5 & 39.7 \\
+DCS + re-ranker (redesigned) & \tbd & \tbd & \tbd & \tbd \\
+\bottomrule
+\end{tabular}
