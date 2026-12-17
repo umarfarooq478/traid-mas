@@ -6,8 +6,8 @@ $ErrorActionPreference = "Stop"
 Set-Location (Split-Path $PSScriptRoot -Parent)
 $M = "openai:$Model"
 $L = @(); if ($Limit -gt 0) { $L = @("--limit", "$Limit") }
-function R { python -P scripts/run.py --model $M --workers $Workers @L @args; if ($LASTEXITCODE -ne 0) { throw "run failed: $args" } }
-foreach ($m in "aao","aao_idx","dcs1","dcs") { R --method $m --subset alg --gt 1 }
-foreach ($m in "aao","dcs")                  { R --method $m --subset hand --gt 1 }
-foreach ($m in "aao_idx","dcs")              { R --method $m --subset alg --gt 1 --variant cascade --inject_model ministral-8b-latest }
+function Invoke-Run { python -P scripts/run.py --model $M --workers $Workers @L @args; if ($LASTEXITCODE -ne 0) { throw "run failed: $args" } }
+foreach ($m in "aao","aao_idx","dcs1","dcs") { Invoke-Run --method $m --subset alg --gt 1 }
+foreach ($m in "aao","dcs")                  { Invoke-Run --method $m --subset hand --gt 1 }
+foreach ($m in "aao_idx","dcs")              { Invoke-Run --method $m --subset alg --gt 1 --variant cascade --inject_model ministral-8b-latest }
 Write-Host "DONE -> results/$Model/"
