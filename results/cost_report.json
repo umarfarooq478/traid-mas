@@ -275,6 +275,22 @@
    "usd": null
   }
  },
- "plans": {},
+ "plans": {
+  "gpt-5.6-sol": {
+   "remaining_in_tok": 4261083,
+   "remaining_out_tok": 319554,
+   "usd": 30.892059158102768
+  },
+  "gpt-5.4-mini": {
+   "remaining_in_tok": 4261083,
+   "remaining_out_tok": 287417,
+   "usd": 4.489189673715415
+  },
+  "gpt-6-astra": {
+   "remaining_in_tok": 4701409,
+   "remaining_out_tok": 367603,
+   "usd": 65.39428751320038
+  }
+ },
  "prices_source": "OpenAI official pricing page (platform.openai.com/docs/pricing), read 2026-12-17, Standard tier, short context (<=272K input tokens)"
 }
