@@ -56,6 +56,15 @@ This runs:
 - AAO and DCS on the 57 hand-crafted logs
 - numbered AAO and DCS on the 111 CARMA-Cascade logs
 
+**Compare models on 5 logs (smoke test, not a result)**
+```powershell
+foreach ($m in "gpt-5.4-mini","gpt-5.6-sol") {
+  foreach ($meth in "aao_idx","dcs") { python -P scripts\run.py --model openai:$m --method $meth --subset alg --limit 5 }
+}
+python scripts\quick_acc.py      # shows accuracy, every prediction vs gold, and tokens used
+```
+Runs resume, so a later `--limit 20` or a full run only adds the missing logs.
+
 **5. Check the results**
 - Output goes to `results\<MODEL>\*.jsonl`, one line per log.
 - Failed logs are listed in `*.skipped` files. Re-running retries them.
