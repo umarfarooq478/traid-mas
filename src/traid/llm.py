@@ -121,6 +121,7 @@ PROVIDERS = {  # OpenAI-compatible chat-completions endpoints
     "mistral": ("https://api.mistral.ai/v1/chat/completions", "MISTRAL_API_KEY"),
     "groq": ("https://api.groq.com/openai/v1/chat/completions", "GROQ_API_KEY"),
     "openrouter": ("https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_API_KEY"),
+    "openai": ("https://api.openai.com/v1/chat/completions", "OPENAI_API_KEY"),
 }
 
 
@@ -134,6 +135,15 @@ class OpenAICompat(Gemini):
 
     def __call__(self, prompt: str, system: str = "") -> LLMResult:
         cfg = {"temperature": self.temperature, "max_tokens": self.max_tokens}
+        if self.key_name == "OPENAI_API_KEY":
+            # OpenAI: max_completion_tokens (includes hidden reasoning tokens, so give headroom);
+            # reasoning models (gpt-5*, o*) only accept the default temperature.
+            cfg = {"max_completion_tokens": self.max_tokens * 4}
+            if not self.model.startswith(("gpt-5", "o1", "o3", "o4")):
+                cfg["temperature"] = self.temperature
+            eff = os.environ.get("OPENAI_REASONING_EFFORT")
+            if eff:
+                cfg["reasoning_effort"] = eff
         h = hashlib.sha256(json.dumps([self.model, system, prompt, cfg], sort_keys=True).encode()).hexdigest()
         path = CACHE_DIR / f"{h}.json"
         if path.exists():

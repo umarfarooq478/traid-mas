@@ -98,7 +98,7 @@ def main():
         keep = set(random.Random(a.sample_seed).sample(sorted(t.tid for t in data.load(a.subset)), a.sample))
         trajs = [t for t in trajs if t.tid.replace("-cas/", "/") in keep]
 
-    out = ROOT / "results" / a.model / f"{a.variant}_{a.subset}_{a.method}_gt{a.gt}_{a.obs}{a.tag}.jsonl"
+    out = ROOT / "results" / a.model.split(":", 1)[-1] / f"{a.variant}_{a.subset}_{a.method}_gt{a.gt}_{a.obs}{a.tag}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     done = set()
     if out.exists():
