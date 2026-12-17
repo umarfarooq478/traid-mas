@@ -72,6 +72,7 @@ python scripts\compare_subset.py                  # DCS accuracy of every judge 
 ```
 
 **Pilot: distraction test on 30 cascade logs (about $1.50 for gpt-5.6-sol)**
+
 ```powershell
 python -P scripts\run.py --model openai:gpt-5.6-sol --method aao_idx --subset alg --variant cascade --inject_model ministral-8b-latest --limit 30
 python -P scripts\run.py --model openai:gpt-5.6-sol --method dcs --subset alg --variant cascade --inject_model ministral-8b-latest --limit 30
