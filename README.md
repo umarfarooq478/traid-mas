@@ -22,6 +22,58 @@ echo MISTRAL_API_KEY=... > .env        # or GEMINI_API_KEY / GROQ_API_KEY / OPEN
 
 Set `WHOWHEN_DIR` if the dataset lives elsewhere.
 
+## Running with GPT (Windows PowerShell)
+
+Run these from the `traid-mas` folder. Replace `<MODEL>` with an exact model name from step 2, e.g. `gpt-4.1-mini`.
+
+**1. One-time setup**
+```powershell
+git pull origin ccr-3210b5ee-os04am
+pip install -r requirements.txt
+# .env in the repo root must contain exactly one line:  OPENAI_API_KEY=sk-...
+# Who&When data must exist at ..\ext\Agents_Failure_Attribution\Who&When
+```
+
+**2. List the GPT models your key can use**
+```powershell
+$k = (Get-Content .env) -replace 'OPENAI_API_KEY=',''
+(Invoke-RestMethod https://api.openai.com/v1/models -Headers @{Authorization="Bearer $k"}).data.id | Sort-Object | Select-String gpt
+```
+
+**3. Test on 2 logs.** It should print `finished 2` with no `skipped` lines.
+```powershell
+python -P scripts\run.py --model openai:<MODEL> --method dcs --subset alg --limit 2
+Remove-Item results\<MODEL> -Recurse     # delete the test output before the full run
+```
+
+**4. Full run, once per model.** It is resumable: if it stops, run the same command again.
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass    # only if PowerShell blocks the script
+.\scripts\run_gpt.ps1 <MODEL>
+```
+This runs:
+- AAO, numbered AAO, DCS K=1 and DCS K=5 on the 126 algorithm-generated logs
+- AAO and DCS on the 57 hand-crafted logs
+- numbered AAO and DCS on the 111 CARMA-Cascade logs
+
+**5. Check the results**
+- Output goes to `results\<MODEL>\*.jsonl`, one line per log.
+- Failed logs are listed in `*.skipped` files. Re-running retries them.
+
+```powershell
+Get-ChildItem results\<MODEL>
+(Get-Content results\<MODEL>\orig_alg_dcs_gt1_L0.jsonl).Count    # expect 126
+```
+
+**6. Push the results**
+```powershell
+git add results
+git commit -m "GPT results: <MODEL>"
+git push origin ccr-3210b5ee-os04am
+```
+
+Never commit `.env`; it is gitignored. On Linux or Mac, use `bash scripts/run_gpt.sh <MODEL>` instead of the `.ps1` script.
+
 ## Reproduce every table
 
 ```bash
