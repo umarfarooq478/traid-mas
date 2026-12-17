@@ -74,3 +74,11 @@ Sources checked: Crossref (by title), arXiv API, the papers' own text, and confe
 **[TBD: author to confirm]**
 - in2026mpbench appears on an icml.cc 2026 virtual page. Who&When Pro (a NeurIPS paper) appears on the same site, so this may be an ICML workshop listing rather than the main conference. It is kept as arXiv until confirmed.
 - EMFA carries an AAAI-27 copyright line, but no acceptance listing was found.
+
+## ACL paper (paper_acl/refs.bib), venue check 2026-12-17
+Method: Crossref title search and topic search (proceedings-article, 2025+), Semantic Scholar by arXiv id (rate-limited, partial), web search. DBLP blocked by a bot wall.
+- **Upgraded to venue:** EDGE -> Findings of EMNLP 2026, pp. 8152-8191, doi 10.18653/2026.findings-emnlp.387 (Crossref + Semantic Scholar agree).
+- **Still preprints, no venue found:** A2P, GraphTracer, CHIEF, FALAT, Conformal, Tracedown, CoLFA, SIRCA, Cascade/DuoTrace, EMFA (AAAI-27 line in PDF, no listing found), BLADE, AIG, DeFA, SOAP, MASPrism (ACM template with placeholder venue), Auditing, MP-Bench (icml.cc/virtual/2026/77945 listing, kind of track unconfirmed).
+- **Added (peer-reviewed, metadata from Crossref; abstracts not available from Crossref):** TRIAGE (AACL 2026 short), Lost in the Trajectory (IEEE AIoTC 2026), StepFinder (KDD 2026), Finding Where the Buck Stops (EMNLP 2026), TraJudger (ACM SIGOPS ATC 2026), Who Broke the System? (COLM 2026), Causal Attribution Meets Impact-aware Verification (Findings EMNLP 2026), Towards Self-Improving Error Diagnosis (Findings ACL 2026), When Failures Propagate (REALM 2026 workshop).
+- Cited in paper_acl: 25 references, 7 arXiv-only (A2P, SIRCA, AIG, EMFA, CoLFA, Tracedown, Auditing); all 7 are kept because no published version exists and they are needed (AIG/SIRCA numbers in the comparison, Tracedown/CoLFA/SIRCA as closest provenance work).
+- Content descriptions of TRIAGE come from a search summary, and of "Lost in the Trajectory" from its title only; full texts not yet read (aclanthology.org, IEEE not reachable).
