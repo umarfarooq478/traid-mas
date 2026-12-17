@@ -175,6 +175,11 @@ class OpenAICompat(Gemini):
                 return LLMResult(res["text"], res["in_tokens"], res["out_tokens"], lat, False)
             except urllib.error.HTTPError as e:
                 msg = e.read().decode(errors="ignore")[:300]
+                if e.code == 400 and "temperature" in msg and "temperature" in cfg:
+                    # newer reasoning models only accept the default temperature: retry without it
+                    cfg.pop("temperature")
+                    data = json.dumps({"model": self.model, "messages": msgs, **cfg}).encode()
+                    continue
                 if e.code in (429, 500, 502, 503, 504):
                     time.sleep(delay); delay = min(delay * 2, 90); continue
                 raise RuntimeError(f"HTTP {e.code}: {msg}")
