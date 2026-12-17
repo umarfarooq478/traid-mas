@@ -82,6 +82,26 @@
   },
   {
    "model": "gpt-5.6-sol",
+   "file": "cascade_alg_aao_idx_gt1_L0",
+   "logs": 30,
+   "calls": 30,
+   "in_tok": 90783,
+   "out_tok": 11727,
+   "api_hours": 0.05,
+   "usd": 0.805725
+  },
+  {
+   "model": "gpt-5.6-sol",
+   "file": "cascade_alg_dcs_gt1_L0",
+   "logs": 30,
+   "calls": 30,
+   "in_tok": 88863,
+   "out_tok": 14553,
+   "api_hours": 0.06,
+   "usd": 0.880905
+  },
+  {
+   "model": "gpt-5.6-sol",
    "file": "orig_alg_aao_idx_gt1_L0",
    "logs": 5,
    "calls": 5,
@@ -311,12 +331,12 @@
    "usd": 3.8686754999999997
   },
   "gpt-5.6-sol": {
-   "logs": 35.0,
-   "calls": 35.0,
-   "in_tok": 104567.0,
-   "out_tok": 16410.0,
-   "api_hours": 0.06500944444444445,
-   "usd": 1.0151350000000001
+   "logs": 95.0,
+   "calls": 95.0,
+   "in_tok": 284213.0,
+   "out_tok": 42690.0,
+   "api_hours": 0.1746075,
+   "usd": 2.701765
   },
   "ministral-14b-latest": {
    "logs": 1032.0,
