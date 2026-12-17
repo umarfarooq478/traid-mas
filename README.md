@@ -74,6 +74,18 @@ Get-ChildItem results\<MODEL>
 (Get-Content results\<MODEL>\orig_alg_dcs_gt1_L0.jsonl).Count    # expect 126
 ```
 
+**Cost and usage**
+
+Every result line already stores `calls`, `in_tok`, `out_tok` and `latency_s`, taken from the API's own usage field.
+
+1. Fill the per-1M-token prices in `results\prices.json` from the provider's pricing page.
+2. Then run:
+   ```powershell
+   python scripts\cost_report.py                              # spent so far, per model/file
+   python scripts\cost_report.py --plan gpt-5.4-mini gpt-5.6-sol   # + estimate to finish a full run
+   ```
+3. It writes `results\cost_report.md`, a table ready for the Responsible NLP checklist compute and cost questions.
+
 **6. Push the results**
 ```powershell
 git add results

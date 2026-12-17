@@ -1,0 +1,8 @@
+{
+  "_note": "USD per 1M tokens. Fill from the provider's pricing page on the day you run (prices change). null = unknown -> cost shown as TBD. Reasoning tokens are billed as output and are already included in out_tok.",
+  "_source_and_date": "TBD (e.g. openai.com/api/pricing, 2026-12-17)",
+  "gpt-5.4-mini":          {"input": null, "output": null},
+  "gpt-5.6-sol":           {"input": null, "output": null},
+  "ministral-14b-latest":  {"input": null, "output": null},
+  "open-mistral-nemo":     {"input": null, "output": null}
+}
