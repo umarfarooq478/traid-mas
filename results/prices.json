@@ -1,8 +1,10 @@
 {
-  "_note": "USD per 1M tokens. Fill from the provider's pricing page on the day you run (prices change). null = unknown -> cost shown as TBD. Reasoning tokens are billed as output and are already included in out_tok.",
-  "_source_and_date": "TBD (e.g. openai.com/api/pricing, 2026-12-17)",
-  "gpt-5.4-mini":          {"input": null, "output": null},
-  "gpt-5.6-sol":           {"input": null, "output": null},
+  "_note": "USD per 1M tokens, Standard tier (what run.py uses). Reasoning tokens are billed as output and are already in out_tok. Cached-input discounts are ignored, so costs are an upper bound. null = not filled -> TBD.",
+  "_source_and_date": "OpenAI official pricing page (platform.openai.com/docs/pricing), read 2026-12-17, Standard tier, short context (<=272K input tokens)",
+  "_other_tiers_same_page": {"batch": "50% of Standard (gpt-5.6-sol 2.5/15, gpt-5.4-mini 0.375/2.25, gpt-6-astra 5/25)", "fast": "2x Standard"},
+  "gpt-5.6-sol":           {"input": 5.00,  "cached_input": 0.50,  "output": 30.00},
+  "gpt-5.4-mini":          {"input": 0.75,  "cached_input": 0.075, "output": 4.50},
+  "gpt-6-astra":           {"input": 10.00, "cached_input": 1.00,  "output": 50.00},
   "ministral-14b-latest":  {"input": null, "output": null},
   "open-mistral-nemo":     {"input": null, "output": null}
 }

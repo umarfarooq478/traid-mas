@@ -8,7 +8,7 @@
    "in_tok": 3110,
    "out_tok": 364,
    "api_hours": 0.0,
-   "usd": null
+   "usd": 0.0039705
   },
   {
    "model": "ministral-14b-latest",
@@ -218,7 +218,7 @@
    "in_tok": 3110.0,
    "out_tok": 364.0,
    "api_hours": 0.00173,
-   "usd": null
+   "usd": 0.0039705
   },
   "ministral-14b-latest": {
    "logs": 1032.0,
@@ -241,13 +241,18 @@
   "gpt-5.4-mini": {
    "remaining_in_tok": 4451792,
    "remaining_out_tok": 339524,
-   "usd": null
+   "usd": 4.866705773715415
   },
   "gpt-5.6-sol": {
    "remaining_in_tok": 4716040,
    "remaining_out_tok": 369820,
-   "usd": null
+   "usd": 34.674820906134265
+  },
+  "gpt-6-astra": {
+   "remaining_in_tok": 4716040,
+   "remaining_out_tok": 369820,
+   "usd": 65.65143520929944
   }
  },
- "prices_source": "TBD (e.g. openai.com/api/pricing, 2026-12-17)"
+ "prices_source": "OpenAI official pricing page (platform.openai.com/docs/pricing), read 2026-12-17, Standard tier, short context (<=272K input tokens)"
 }
