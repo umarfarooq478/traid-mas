@@ -56,14 +56,14 @@ This runs:
 - AAO and DCS on the 57 hand-crafted logs
 - numbered AAO and DCS on the 111 CARMA-Cascade logs
 
-**Compare models on 5 logs (smoke test, not a result)**
+**Quick test: 5 logs per split, all methods (about 40 calls per model)**
 ```powershell
-foreach ($m in "gpt-5.4-mini","gpt-5.6-sol") {
-  foreach ($meth in "aao_idx","dcs") { python -P scripts\run.py --model openai:$m --method $meth --subset alg --limit 5 }
-}
-python scripts\quick_acc.py      # shows accuracy, every prediction vs gold, and tokens used
+.\scripts\run_gpt.ps1 gpt-5.6-sol -Limit 5
+.\scripts\run_gpt.ps1 gpt-5.4-mini -Limit 5
+python scripts\quick_acc.py                                   # accuracy + every prediction vs gold
+python scripts\cost_report.py --plan gpt-5.6-sol gpt-5.4-mini   # tokens/cost so far + full-run estimate
 ```
-Runs resume, so a later `--limit 20` or a full run only adds the missing logs.
+Five logs only check that everything works and give a cost estimate; they cannot show which model is better. Runs resume, so the later full run (`.\scripts\run_gpt.ps1 <MODEL>`, no `-Limit`) only adds the missing logs.
 
 **5. Check the results**
 - Output goes to `results\<MODEL>\*.jsonl`, one line per log.
