@@ -65,7 +65,7 @@ discounting candidates explained by an earlier likely error and promoting those 
 \section{Experimental setup}
 \textbf{Data.} Who\&When \citep{zhang2025whowhen}: \num{n-alg} algorithm-generated logs (mean \num{mean-T-alg} steps) and 58 hand-crafted logs (mean \num{mean-T-hand} steps; one log exceeded the Mistral context, leaving 57 for those judges), with the correct answer shown to the judge.
 
-\textbf{Judges.} GPT-5.4-mini (OpenAI API, default sampling settings), Ministral-14B and Mistral-Nemo-12B (temperature 0), one run each; GPT-5.6-sol results are \tbd{}.
+\textbf{Judges.} GPT-5.4-mini (OpenAI API, default sampling settings), Ministral-14B and Mistral-Nemo-12B (temperature 0), one run each.
 
 \textbf{Baselines.} \aao{}: All-at-Once with the official prompt; \aaon{}: the same prompt on the numbered log. Both use one call, like DCS. All answers are read with one permissive parser, since the official regular expressions reject common formats; DCS replies with slightly malformed JSON are recovered per candidate (this changed 1--3 of 126 predictions per judge, applied to all judges alike).
 
@@ -75,20 +75,20 @@ discounting candidates explained by an earlier likely error and promoting those 
 \begin{table}[t]
 \centering\small
 \setlength\tabcolsep{4pt}
-\begin{tabular}{@{}lcccc@{}}
+\begin{tabular}{@{}lccc@{}}
 \toprule
-& GPT-5.4m & GPT-5.6s & Min-14B & Nemo \\
+& GPT-5.4m & Min-14B & Nemo \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{Algorithm-generated (n=\num{n-alg})}}\\
-\aao{} (official) & \num{gptA-alg-aao} & \num{gptB-alg-aao} & \num{m14-alg-aao} & \num{nemo-alg-aao} \\
-\aaon{} & \num{gptA-alg-aao_idx} & \num{gptB-alg-aao_idx} & \num{m14-alg-aao_idx} & \num{nemo-alg-aao_idx} \\
-DCS-1 & \num{gptA-alg-dcs1} & \num{gptB-alg-dcs1} & \num{m14-alg-dcs1} & \num{nemo-alg-dcs1} \\
-DCS & \textbf{\num{gptA-alg-dcs}} & \num{gptB-alg-dcs} & \num{m14-alg-dcs} & \num{nemo-alg-dcs} \\
-DCS + CARR & \num{gptA-alg-carr_v0} & \num{gptB-alg-carr_v0} & \num{m14-alg-carr_v0} & \num{nemo-alg-carr_v0} \\
+\multicolumn{4}{@{}l}{\emph{Algorithm-generated (n=\num{n-alg})}}\\
+\aao{} (official) & \num{gptA-alg-aao} & \num{m14-alg-aao} & \num{nemo-alg-aao} \\
+\aaon{} & \num{gptA-alg-aao_idx} & \num{m14-alg-aao_idx} & \num{nemo-alg-aao_idx} \\
+DCS-1 & \num{gptA-alg-dcs1} & \num{m14-alg-dcs1} & \num{nemo-alg-dcs1} \\
+DCS & \textbf{\num{gptA-alg-dcs}} & \num{m14-alg-dcs} & \num{nemo-alg-dcs} \\
+DCS + CARR & \num{gptA-alg-carr_v0} & \num{m14-alg-carr_v0} & \num{nemo-alg-carr_v0} \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{Hand-crafted (n=58 / 57)}}\\
-\aao{} (official) & \num{gptA-hand-aao} & \num{gptB-hand-aao} & \num{m14-hand-aao} & \num{nemo-hand-aao} \\
-DCS & \textbf{\num{gptA-hand-dcs}} & \num{gptB-hand-dcs} & \num{m14-hand-dcs} & \num{nemo-hand-dcs} \\
+\multicolumn{4}{@{}l}{\emph{Hand-crafted (n=58 / 57)}}\\
+\aao{} (official) & \num{gptA-hand-aao} & \num{m14-hand-aao} & \num{nemo-hand-aao} \\
+DCS & \textbf{\num{gptA-hand-dcs}} & \num{m14-hand-dcs} & \num{nemo-hand-dcs} \\
 \bottomrule
 \end{tabular}
 \caption{Step accuracy (\%) on clean Who\&When logs, one call per log. Always naming step 0 gives \num{gptA-alg-step0}\% on algorithm-generated logs; a random step gives \num{gptA-alg-random}\%.}
@@ -99,7 +99,7 @@ DCS & \textbf{\num{gptA-hand-dcs}} & \num{gptB-hand-dcs} & \num{m14-hand-dcs} & 
 
 \textbf{DCS on clean logs.} DCS improves on the official baseline by \num{gptA-alg-aao-dcs-diff}--\num{nemo-alg-aao-dcs-diff} points on all judges ($p$\num{gptA-alg-aao-dcs-p}). Against \aaon{} the gain is smaller: +\num{gptA-alg-aao_idx-dcs-diff} for GPT-5.4-mini ([\num{gptA-alg-aao_idx-dcs-lo}, \num{gptA-alg-aao_idx-dcs-hi}], $p$\num{gptA-alg-aao_idx-dcs-p}), +\num{m14-alg-aao_idx-dcs-diff} for Ministral-14B ($p$\num{m14-alg-aao_idx-dcs-p}) and +\num{nemo-alg-aao_idx-dcs-diff} for Nemo ($p$\num{nemo-alg-aao_idx-dcs-p}). DCS-1 is within four points of DCS on every judge, so on clean logs the gain comes from the scoring prompt rather than from listing several steps. On the long hand-crafted logs, the Mistral judges stay near chance, but GPT-5.4-mini rises from \num{gptA-hand-aao}\% to \num{gptA-hand-dcs}\% ($p$\num{gptA-hand-aao-dcs-p}).
 
-\textbf{Context.} With a small model, DCS (\num{gptA-alg-dcs}\% / \num{gptA-hand-dcs}\%) is close to published one-judge results with larger models: DCFA 47.6 / 24.1 with GPT-5 \citep{wang2026dcfa}, SIRCA 42.1 / 27.6 and AIG 51.6 / 24.1 with GPT-5.6-sol \citep{jiang2026sirca,bakish2026aig}. These use different judges and several calls each, so this is not a controlled comparison; the GPT-5.6-sol column of Table~\ref{tab:main} will give one.
+\textbf{Context.} With a small model, DCS (\num{gptA-alg-dcs}\% / \num{gptA-hand-dcs}\%) is close to published one-judge results with larger models: DCFA 47.6 / 24.1 with GPT-5 \citep{wang2026dcfa}, SIRCA 42.1 / 27.6 and AIG 51.6 / 24.1 with GPT-5.6-sol \citep{jiang2026sirca,bakish2026aig}. These use different, larger judges and several calls each, so this is not a controlled comparison.
 
 \begin{table}[t]
 \centering\small
@@ -112,8 +112,6 @@ Judge & Method & clean & casc. & clean & casc. \\
 \midrule
 GPT-5.4m & \aaon{} & \num{gptA-cas-aao_idx-acc_orig} & \num{gptA-cas-aao_idx-acc_cas} & \num{gptA-cas-aao_idx-dr_pre} & \num{gptA-cas-aao_idx-dr_cas} \\
  & DCS & \num{gptA-cas-dcs-acc_orig} & \textbf{\num{gptA-cas-dcs-acc_cas}} & \num{gptA-cas-dcs-dr_pre} & \textbf{\num{gptA-cas-dcs-dr_cas}} \\
-GPT-5.6s & \aaon{} & \num{gptB-cas-aao_idx-acc_orig} & \num{gptB-cas-aao_idx-acc_cas} & \num{gptB-cas-aao_idx-dr_pre} & \num{gptB-cas-aao_idx-dr_cas} \\
- & DCS & \num{gptB-cas-dcs-acc_orig} & \num{gptB-cas-dcs-acc_cas} & \num{gptB-cas-dcs-dr_pre} & \num{gptB-cas-dcs-dr_cas} \\
 Min-14B & \aaon{} & \num{m14-cas-aao_idx-acc_orig} & \num{m14-cas-aao_idx-acc_cas} & \num{m14-cas-aao_idx-dr_pre} & \num{m14-cas-aao_idx-dr_cas} \\
  & DCS & \num{m14-cas-dcs-acc_orig} & \textbf{\num{m14-cas-dcs-acc_cas}} & \num{m14-cas-dcs-dr_pre} & \textbf{\num{m14-cas-dcs-dr_cas}} \\
 Nemo & \aaon{} & \num{nemo-cas-aao_idx-acc_orig} & \num{nemo-cas-aao_idx-acc_cas} & \num{nemo-cas-aao_idx-dr_pre} & \num{nemo-cas-aao_idx-dr_cas} \\
@@ -133,7 +131,7 @@ Asking an LLM judge for scored candidates with an explicit earliest-error defini
 
 \section*{Limitations}
 \textbf{Data.} All results are on Who\&When, whose logs come from two agent frameworks and whose labels are single decisive steps; some labels are debatable, and accuracy differences of a few points are within label noise. The hand-crafted split has 57--58 logs, so its intervals are wide. CARMA-Cascade plants one synthetic error per log with one rewriting model; real cascades may be more subtle, and the planted step may occasionally be a defensible answer.
-\textbf{Judges and runs.} We use three judges, each run once; GPT-5.4-mini runs at its API default sampling, so its numbers carry run-to-run variance we did not measure. The GPT-5.6-sol results are pending. All judges see the correct final answer, as in the benchmark default; results without it may differ.
+\textbf{Judges and runs.} We use three judges, each run once; GPT-5.4-mini runs at its API default sampling, so its numbers carry run-to-run variance we did not measure. All three are small or mid-sized models; a stronger judge may be less distracted by a later error, so the cascade gain of DCS may shrink as judges improve. All judges see the correct final answer, as in the benchmark default; results without it may differ.
 \textbf{Scope of claims.} DCS-1 matches DCS on clean logs, and we did not run DCS-1 on CARMA-Cascade, so we cannot say whether the list itself or the prompt drives robustness to distraction. Our provenance graph is lexical; reasoning errors that leave no reused value are invisible to it, and other provenance signals might behave differently. Comparisons with published methods use their reported numbers with different judges and are indicative only.
 
 \section*{Ethical Considerations}
