@@ -65,6 +65,12 @@ python scripts\cost_report.py --plan gpt-5.6-sol gpt-5.4-mini   # tokens/cost so
 ```
 Five logs only check that everything works and give a cost estimate; they cannot show which model is better. Runs resume, so the later full run (`.\scripts\run_gpt.ps1 <MODEL>`, no `-Limit`) only adds the missing logs.
 
+**Pilot: one method, 30 logs, compared with the other judges on the same logs**
+```powershell
+python -P scripts\run.py --model openai:gpt-5.6-sol --method dcs --subset alg --limit 30
+python scripts\compare_subset.py                  # DCS accuracy of every judge on the shared logs
+```
+
 **5. Check the results**
 - Output goes to `results\<MODEL>\*.jsonl`, one line per log.
 - Failed logs are listed in `*.skipped` files. Re-running retries them.
