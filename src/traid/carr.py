@@ -43,19 +43,33 @@ def dcs_prompt(tr: Trajectory, with_gt: bool, obs: str, k: int) -> str:
     )
 
 
+_CAND_RE = re.compile(r'"step"\s*:\s*"?(\d+)"?\s*,\s*"agent"\s*:\s*"([^"]*)"\s*,\s*"p"\s*:\s*([0-9.]+)'
+                      r'(?:\s*,\s*"kind"\s*:\s*"(\w*)")?')
+
+
 def parse_dcs(text: str, tr: Trajectory):
+    """Strict JSON first; each candidate is parsed on its own (one bad entry such as "step": final
+    no longer drops the whole list). If the JSON itself is malformed (e.g. a stray escape), fall back
+    to a regex over the candidate objects. Same parser for every judge."""
+    raw = []
     m = re.search(r"\{.*\}", text, re.S)
-    cands = []
     if m:
         try:
-            obj = json.loads(m.group(0))
-            for c in obj.get("candidates", []):
-                s = int(c.get("step"))
-                if 0 <= s < tr.T:
-                    cands.append({"step": s, "agent": tr.steps[s][0], "p": max(0.0, float(c.get("p", 0))),
-                                  "kind": str(c.get("kind", "")), "llm_agent": str(c.get("agent", ""))})
+            raw = [(c.get("step"), c.get("agent", ""), c.get("p", 0), c.get("kind", ""))
+                   for c in json.loads(m.group(0)).get("candidates", [])]
         except Exception:
-            pass
+            raw = []
+    if not raw:
+        raw = [(st, ag, p, kd or "") for st, ag, p, kd in _CAND_RE.findall(text)]
+    cands = []
+    for st, ag, p, kd in raw:
+        try:
+            s = int(st)
+            p = max(0.0, float(p))
+        except (TypeError, ValueError):
+            continue
+        if 0 <= s < tr.T:
+            cands.append({"step": s, "agent": tr.steps[s][0], "p": p, "kind": str(kd), "llm_agent": str(ag)})
     # merge duplicates
     merged = {}
     for c in cands:

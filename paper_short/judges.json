@@ -1,5 +1,5 @@
 [
-  {"key": "gptA", "model": "TBD-gpt-a", "short": "GPT-A", "main": true},
+  {"key": "gptA", "model": "gpt-5.4-mini", "short": "GPT-5.4-mini", "main": true},
   {"key": "gptB", "model": "TBD-gpt-b", "short": "GPT-B", "main": true},
   {"key": "m14", "model": "ministral-14b-latest", "short": "Ministral-14B", "main": false},
   {"key": "nemo", "model": "open-mistral-nemo", "short": "Nemo-12B", "main": false}
