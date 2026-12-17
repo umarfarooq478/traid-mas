@@ -2,13 +2,43 @@
  "files": [
   {
    "model": "gpt-5.4-mini",
-   "file": "orig_alg_dcs_gt1_L0",
-   "logs": 2,
-   "calls": 2,
-   "in_tok": 3110,
-   "out_tok": 364,
+   "file": "orig_alg_aao_idx_gt1_L0",
+   "logs": 5,
+   "calls": 5,
+   "in_tok": 9867,
+   "out_tok": 573,
    "api_hours": 0.0,
-   "usd": 0.0039705
+   "usd": 0.009978750000000002
+  },
+  {
+   "model": "gpt-5.4-mini",
+   "file": "orig_alg_dcs_gt1_L0",
+   "logs": 5,
+   "calls": 5,
+   "in_tok": 9547,
+   "out_tok": 1029,
+   "api_hours": 0.0,
+   "usd": 0.01179075
+  },
+  {
+   "model": "gpt-5.6-sol",
+   "file": "orig_alg_aao_idx_gt1_L0",
+   "logs": 5,
+   "calls": 5,
+   "in_tok": 9867,
+   "out_tok": 1008,
+   "api_hours": 0.01,
+   "usd": 0.079575
+  },
+  {
+   "model": "gpt-5.6-sol",
+   "file": "orig_alg_dcs_gt1_L0",
+   "logs": 5,
+   "calls": 5,
+   "in_tok": 9547,
+   "out_tok": 1922,
+   "api_hours": 0.01,
+   "usd": 0.105395
   },
   {
    "model": "ministral-14b-latest",
@@ -213,12 +243,20 @@
  ],
  "per_model": {
   "gpt-5.4-mini": {
-   "logs": 2.0,
-   "calls": 2.0,
-   "in_tok": 3110.0,
-   "out_tok": 364.0,
-   "api_hours": 0.00173,
-   "usd": 0.0039705
+   "logs": 10.0,
+   "calls": 10.0,
+   "in_tok": 19414.0,
+   "out_tok": 1602.0,
+   "api_hours": 0.008267222222222221,
+   "usd": 0.0217695
+  },
+  "gpt-5.6-sol": {
+   "logs": 10.0,
+   "calls": 10.0,
+   "in_tok": 19414.0,
+   "out_tok": 2930.0,
+   "api_hours": 0.012914166666666666,
+   "usd": 0.18497000000000002
   },
   "ministral-14b-latest": {
    "logs": 1032.0,
@@ -237,22 +275,6 @@
    "usd": null
   }
  },
- "plans": {
-  "gpt-5.4-mini": {
-   "remaining_in_tok": 4451792,
-   "remaining_out_tok": 339524,
-   "usd": 4.866705773715415
-  },
-  "gpt-5.6-sol": {
-   "remaining_in_tok": 4716040,
-   "remaining_out_tok": 369820,
-   "usd": 34.674820906134265
-  },
-  "gpt-6-astra": {
-   "remaining_in_tok": 4716040,
-   "remaining_out_tok": 369820,
-   "usd": 65.65143520929944
-  }
- },
+ "plans": {},
  "prices_source": "OpenAI official pricing page (platform.openai.com/docs/pricing), read 2026-12-17, Standard tier, short context (<=272K input tokens)"
 }
