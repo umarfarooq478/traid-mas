@@ -22,3 +22,10 @@ paper_short/*.blg
 paper_short/*.fls
 paper_short/*.fdb_latexmk
 paper_short/*.out
+paper_acl/*.aux
+paper_acl/*.log
+paper_acl/*.bbl
+paper_acl/*.blg
+paper_acl/*.fls
+paper_acl/*.fdb_latexmk
+paper_acl/*.out
