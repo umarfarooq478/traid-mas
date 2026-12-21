@@ -1,0 +1,153 @@
+\documentclass[11pt]{article}
+% Submission version: [review] = anonymous, line numbers. Use [final] for camera-ready.
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\IfFileExists{inconsolata.sty}{\usepackage{inconsolata}}{}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+
+% Every number below is a macro generated from results/<model>/*.jsonl by
+% scripts/make_short.py (numbers.tex) and scripts/make_acl_extra.py (extra_numbers.tex).
+% A missing number prints [TBD] in red.
+\providecommand{\tbd}{\textcolor{red}{\textbf{[TBD]}}}
+\input{numbers.tex}
+\input{extra_numbers.tex}
+\input{cost_numbers.tex}
+\newcommand{\aao}{AAO}
+\newcommand{\aaon}{AAO\#}
+
+\title{Distracted by the Last Error? Scored Candidates for\\ Failure Attribution in Multi-Agent LLM Logs}
+
+\author{Anonymous ACL submission}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+When a team of LLM agents fails, an LLM judge reads the long natural-language log and names the step that caused the failure. Errors propagate, so a log usually shows several wrong-looking steps, and a judge may blame the last visible one. We study this on Who\&When with three lightweight judges, aiming for attribution cheap enough to run on every failed log. First, simply numbering the steps lifts the official All-at-Once judge by \num{nemo-alg-aao-aao_idx-diff}--\num{m14-alg-aao-aao_idx-diff} points, so the standard baseline is underestimated. Second, Dense Candidate Scoring (DCS), a one-call prompt that returns scored candidate steps, reaches \num{gptA-alg-dcs}\% step accuracy with GPT-5.4-mini, in the range published for larger judges that use several calls. Third, we build CARMA-Cascade, which plants one independent error after the decisive step: the numbered baseline then picks the planted step in \num{nemo-cas-aao_idx-dr_cas}--\num{gptA-cas-aao_idx-dr_cas}\% of logs, DCS in \num{m14-cas-dcs-dr_cas}--\num{gptA-cas-dcs-dr_cas}\%. An error analysis shows that DCS's remaining mistakes are mostly placed too early rather than too late, which tells future re-rankers where to act.
+\end{abstract}
+
+\section{Introduction}
+Multi-agent LLM systems solve tasks by exchanging long messages: plans, tool calls, code, retrieved text. When they fail, developers need to know \emph{which agent} went wrong and \emph{at which step}. Who\&When \citep{zhang2025whowhen} frames this as failure attribution and shows that LLM judges reading the whole log rarely find the decisive step. Recent methods raise this with counterfactual replays, interventions, dependency graphs or trained tracers (\S\ref{sec:related}), mostly at the cost of many calls.
+
+We ask a narrower question about the judge's reading behaviour. Errors cascade: a wrong value introduced early is reused later, and later steps then look wrong too. A judge that blames the \emph{last} visible error will often miss the decisive one. We test this directly and ask whether a cheap change to the judge's output format makes it more robust. We deliberately work with \emph{lightweight} judges, small hosted or open-weight models used with one call per log: attribution is most useful when it can run on every failed run during development, where frontier models and multi-call pipelines become costly. Our contributions:
+
+\begin{itemize}\setlength\itemsep{0pt}
+\item A control showing that numbering the steps of the log, which the official prompt does not do, adds \num{nemo-alg-aao-aao_idx-diff}--\num{m14-alg-aao-aao_idx-diff} points to the All-at-Once baseline on all three judges ($p<0.01$).
+\item \textbf{DCS}, a one-call prompt that returns up to five scored candidate steps, each tagged as introducing or inheriting an error (\S\ref{sec:method}); ranked outputs have been proposed before \citep{wang2026triage}, and we use DCS mainly to test robustness.
+\item \textbf{CARMA-Cascade}, \num{n-cas} Who\&When logs with one planted later error, and a \emph{distraction rate} metric. A numbered All-at-Once judge is pulled to the planted error in up to \num{gptA-cas-aao_idx-dr_cas}\% of logs; DCS roughly halves this or better, and keeps its accuracy (\S\ref{sec:results}).
+\item An error-direction analysis: when DCS misses, the decisive step usually comes \emph{after} its top candidate, so its remaining errors are too early, not too late.
+\end{itemize}
+
+\section{Related work}\label{sec:related}
+\textbf{Failure attribution.} Who\&When introduced All-at-Once, Step-by-Step and Binary-Search judges. Later methods use counterfactual reasoning \citep{wang2026dcfa,west2025a2p}, interventions and verification \citep{ma2025dover,wang2026synergy,jiang2026sirca}, structure or dependency graphs \citep{zhao2026trajudger,hou2026edge,bakish2026aig,liao2026emfa}, temporal-semantic modelling \citep{zhu2026stepfinder}, trained tracers \citep{zhang2026agentracer}, self-improving diagnosis \citep{li2026errorprobe} and attribution-based reflection \citep{wang2026buck}; benchmarks probe localization and label quality \citep{xia2026whobroke,chen2026elephant,liu2026whowhenpro}. Most need several calls, training or model internals. Closest to DCS, TRIAGE \citep{wang2026triage} returns a severity-ranked list of steps to inspect from a zero-shot cascade; DCS likewise ranks candidates in one call, and our focus is not the list itself but how it behaves when a later error is present.
+\textbf{Lexical provenance.} Tracedown \citep{nair2026gating} links steps by verbatim value reuse and walks back before judging; CoLFA \citep{luo2026colfa} and SIRCA \citep{jiang2026sirca} use shared values to select candidates. We test the same signal \emph{after} the judge, as a re-ranker of its own candidates.
+\textbf{Multiple errors and position bias.} EDGE \citep{hou2026edge} attributes several related errors and \citet{pothuru2026propagate} trace failures that propagate in agentic RAG; \citet{wang2026serial} report serial-position bias in step-level LLM judges; Who\&When Pro \citep{liu2026whowhenpro} injects one error into successful runs; \citet{xu2026auditing} add benign text after the error to test cue following. CARMA-Cascade adds a second \emph{error} after the decisive one, close to earliest-error evaluation for reasoning chains \citep{tyen2024cannot,zheng2024processbench}.
+
+\section{Method}\label{sec:method}
+A failed log is a sequence of messages $m_0,\dots,m_{T-1}$ with authors $a_t$. The target is the decisive step $t^*$, the earliest step whose correction would most likely have turned the run into a success, and its agent $a_{t^*}$.
+
+\textbf{Dense Candidate Scoring (DCS).} The judge sees the task, the correct answer (the Who\&When default) and the log with explicit step numbers. In one call it returns JSON with up to $K{=}5$ candidates $(t_k,p_k,\kappa_k)$: $p_k$ is the probability that $t_k$ is decisive and $\kappa_k\in\{$origin, propagated$\}$. The prompt defines the decisive error as the earliest error that caused the failure and warns that a later step may look wrong only because it reused an earlier wrong result (full prompt in Appendix~\ref{app:prompt}). Steps outside the log are dropped, duplicates merged, $p$ renormalised if it sums above one, and each candidate's agent is read from the log, so agent names cannot be hallucinated. The prediction is the top candidate. DCS-1 is the same prompt with $K{=}1$.
+
+\textbf{Provenance re-ranking (CARR).} From each message we extract numbers, URLs, file names, identifiers and quoted strings, ignoring those given in the task. An artifact originates at the first step that contains it; $W_{ji}$ is the share of step $i$'s reused artifacts that originate at $j$, and $P_{ji}$ the strongest path $j\to i$. Cascade-Aware Root Resolution re-scores each candidate as
+\begin{equation*}
+r_i=p_i\textstyle\prod_{j<i}\big(1-\gamma p_jP_{ji}\big)\big(1+\beta\sum_{k>i}p_kP_{ik}\big),
+\end{equation*}
+discounting candidates explained by an earlier likely error and promoting those that explain later ones ($\gamma{=}1$, $\beta{=}0.5$, fixed before evaluation). It runs on the CPU and needs no extra call.
+
+\textbf{CARMA-Cascade and distraction rate.} For each algorithm-generated log we sample, with a fixed seed, a step $e>t^*$ written by a reasoning agent. A separate model (\texttt{ministral-8b}, never used as a judge) rewrites it to contain exactly one new, self-contained error in the same voice and length; rewrites that announce the change are filtered out, leaving \num{n-cas} logs. The label stays $t^*$. The \emph{distraction rate} (DR) is the share of predictions equal to $e$; a uniform random step gives \num{cas-chance}\%.
+
+\section{Experimental setup}
+\textbf{Data.} Who\&When \citep{zhang2025whowhen}: \num{n-alg} algorithm-generated logs (mean \num{mean-T-alg} steps) and 58 hand-crafted logs (mean \num{mean-T-hand} steps; one log exceeded the Mistral context, leaving 57 for those judges), with the correct answer shown to the judge.
+
+\textbf{Judges.} We use lightweight judges by design: GPT-5.4-mini (OpenAI API, default sampling settings), a small and inexpensive model, and the open-weight Ministral-14B and Mistral-Nemo-12B (temperature 0), which can also run locally. One run each.
+
+\textbf{Baselines.} \aao{}: All-at-Once with the official prompt; \aaon{}: the same prompt on the numbered log. Both use one call, like DCS. All answers are read with one permissive parser, since the official regular expressions reject common formats; DCS replies with slightly malformed JSON are recovered per candidate (this changed 1--3 of 126 predictions per judge, applied to all judges alike).
+
+\textbf{Statistics.} Exact McNemar tests on paired per-log correctness, 95\% paired-bootstrap intervals (5{,}000 resamples), and Holm correction over the \num{holm-family} cascade tests.
+
+\section{Results}\label{sec:results}
+\begin{table}[t]
+\centering\small
+\setlength\tabcolsep{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& GPT-5.4m & Min-14B & Nemo \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Algorithm-generated (n=\num{n-alg})}}\\
+\aao{} (official) & \num{gptA-alg-aao} & \num{m14-alg-aao} & \num{nemo-alg-aao} \\
+\aaon{} & \num{gptA-alg-aao_idx} & \num{m14-alg-aao_idx} & \num{nemo-alg-aao_idx} \\
+DCS-1 & \num{gptA-alg-dcs1} & \num{m14-alg-dcs1} & \num{nemo-alg-dcs1} \\
+DCS & \textbf{\num{gptA-alg-dcs}} & \num{m14-alg-dcs} & \num{nemo-alg-dcs} \\
+DCS + CARR & \num{gptA-alg-carr_v0} & \num{m14-alg-carr_v0} & \num{nemo-alg-carr_v0} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Hand-crafted (n=58 / 57)}}\\
+\aao{} (official) & \num{gptA-hand-aao} & \num{m14-hand-aao} & \num{nemo-hand-aao} \\
+DCS & \textbf{\num{gptA-hand-dcs}} & \num{m14-hand-dcs} & \num{nemo-hand-dcs} \\
+\bottomrule
+\end{tabular}
+\caption{Step accuracy (\%) on clean Who\&When logs, one call per log. Always naming step 0 gives \num{gptA-alg-step0}\% on algorithm-generated logs; a random step gives \num{gptA-alg-random}\%.}
+\label{tab:main}
+\end{table}
+
+\textbf{Numbering matters.} Table~\ref{tab:main} shows that the official All-at-Once judge is close to the always-step-0 rule (\num{gptA-alg-step0}\%) on all judges, but numbering the steps lifts it by \num{gptA-alg-aao-aao_idx-diff} points for GPT-5.4-mini (95\% CI [\num{gptA-alg-aao-aao_idx-lo}, \num{gptA-alg-aao-aao_idx-hi}], $p$\num{gptA-alg-aao-aao_idx-p}) and similarly for the Mistral judges. Without numbers the judge must count messages itself and often lands on the wrong index. We therefore treat \aaon{} as the fair baseline.
+
+\textbf{DCS on clean logs.} DCS improves on the official baseline by \num{gptA-alg-aao-dcs-diff}--\num{nemo-alg-aao-dcs-diff} points on all judges ($p$\num{gptA-alg-aao-dcs-p}). Against \aaon{} the gain is smaller: +\num{gptA-alg-aao_idx-dcs-diff} for GPT-5.4-mini ([\num{gptA-alg-aao_idx-dcs-lo}, \num{gptA-alg-aao_idx-dcs-hi}], $p$\num{gptA-alg-aao_idx-dcs-p}), +\num{m14-alg-aao_idx-dcs-diff} for Ministral-14B ($p$\num{m14-alg-aao_idx-dcs-p}) and +\num{nemo-alg-aao_idx-dcs-diff} for Nemo ($p$\num{nemo-alg-aao_idx-dcs-p}). DCS-1 is within four points of DCS on every judge, so on clean logs the gain comes from the scoring prompt rather than from listing several steps. On the long hand-crafted logs, the Mistral judges stay near chance, but GPT-5.4-mini rises from \num{gptA-hand-aao}\% to \num{gptA-hand-dcs}\% ($p$\num{gptA-hand-aao-dcs-p}).
+
+\textbf{Context.} With a small model, DCS (\num{gptA-alg-dcs}\% / \num{gptA-hand-dcs}\%) is close to published one-judge results with larger models: DCFA 47.6 / 24.1 with GPT-5 \citep{wang2026dcfa}, SIRCA 42.1 / 27.6 and AIG 51.6 / 24.1 with GPT-5.6-sol \citep{jiang2026sirca,bakish2026aig}. These use different, larger judges and several calls each, so this is not a controlled comparison, but it places a single lightweight call in the same range. DCS with GPT-5.4-mini uses one call and about \num{gptA-alg-dcs-intok} input and \num{gptA-alg-dcs-outtok} output tokens per algorithm-generated log.
+
+\begin{table}[t]
+\centering\small
+\setlength\tabcolsep{3.5pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+& & \multicolumn{2}{c}{Accuracy} & \multicolumn{2}{c}{DR} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Judge & Method & clean & casc. & clean & casc. \\
+\midrule
+GPT-5.4m & \aaon{} & \num{gptA-cas-aao_idx-acc_orig} & \num{gptA-cas-aao_idx-acc_cas} & \num{gptA-cas-aao_idx-dr_pre} & \num{gptA-cas-aao_idx-dr_cas} \\
+ & DCS & \num{gptA-cas-dcs-acc_orig} & \textbf{\num{gptA-cas-dcs-acc_cas}} & \num{gptA-cas-dcs-dr_pre} & \textbf{\num{gptA-cas-dcs-dr_cas}} \\
+Min-14B & \aaon{} & \num{m14-cas-aao_idx-acc_orig} & \num{m14-cas-aao_idx-acc_cas} & \num{m14-cas-aao_idx-dr_pre} & \num{m14-cas-aao_idx-dr_cas} \\
+ & DCS & \num{m14-cas-dcs-acc_orig} & \textbf{\num{m14-cas-dcs-acc_cas}} & \num{m14-cas-dcs-dr_pre} & \textbf{\num{m14-cas-dcs-dr_cas}} \\
+Nemo & \aaon{} & \num{nemo-cas-aao_idx-acc_orig} & \num{nemo-cas-aao_idx-acc_cas} & \num{nemo-cas-aao_idx-dr_pre} & \num{nemo-cas-aao_idx-dr_cas} \\
+ & DCS & \num{nemo-cas-dcs-acc_orig} & \textbf{\num{nemo-cas-dcs-acc_cas}} & \num{nemo-cas-dcs-dr_pre} & \textbf{\num{nemo-cas-dcs-dr_cas}} \\
+\bottomrule
+\end{tabular}
+\caption{CARMA-Cascade (n=\num{n-cas}). Accuracy and distraction rate (DR, \% of predictions on the planted step) on the same logs before (clean) and after (casc.) planting. Chance DR is \num{cas-chance}\%.}
+\label{tab:cascade}
+\end{table}
+
+\textbf{A planted later error distracts the baseline, much less DCS.} In Table~\ref{tab:cascade}, planting one later error makes \aaon{} name the planted step in \num{gptA-cas-aao_idx-dr_cas}\% (GPT-5.4-mini), \num{m14-cas-aao_idx-dr_cas}\% and \num{nemo-cas-aao_idx-dr_cas}\% of logs, up from \num{m14-cas-aao_idx-dr_pre}--\num{gptA-cas-aao_idx-dr_pre}\% on the clean versions, and its accuracy falls by \num{nemo-cas-aao_idx-drop}--\num{gptA-cas-aao_idx-drop} points. DCS is distracted in \num{m14-cas-dcs-dr_cas}--\num{gptA-cas-dcs-dr_cas}\% of logs. On the cascaded logs DCS beats \aaon{} on every judge: +\num{gptA-cas-dcs-acc-diff} points for GPT-5.4-mini ([\num{gptA-cas-dcs-acc-lo}, \num{gptA-cas-dcs-acc-hi}]; \num{gptA-cas-dcs-acc-b_only} vs \num{gptA-cas-dcs-acc-a_only} discordant logs; Holm $p$\num{gptA-cas-dcs-acc-holm}), +\num{m14-cas-dcs-acc-diff} for Ministral-14B (Holm $p$\num{m14-cas-dcs-acc-holm}) and +\num{nemo-cas-dcs-acc-diff} for Nemo (Holm $p$\num{nemo-cas-dcs-acc-holm}). The distraction gap is significant on all three (Holm $p$\num{gptA-cas-dcs-dr-holm}). The stronger GPT judge is \emph{not} less distracted under \aaon{}: its DR equals Ministral-14B's.
+
+\textbf{Where DCS still errs: too early.} When the decisive step is in the DCS list but not ranked first (\num{gptA-alg-listmiss} logs for GPT-5.4-mini), it lies \emph{after} the top candidate in \num{gptA-alg-listmiss-goldlater} cases and before it in only \num{gptA-alg-listmiss-goldearlier} (Ministral-14B \num{m14-alg-listmiss-goldlater} vs \num{m14-alg-listmiss-goldearlier}; Nemo \num{nemo-alg-listmiss-goldlater} vs \num{nemo-alg-listmiss-goldearlier}). Overall, \num{gptA-alg-dcs-tooearly} of GPT-5.4-mini's \num{gptA-alg-dcs-wrong} DCS errors are too early. DCS's definition of the decisive error as the earliest one thus counters the late bias of plain judges, and then overshoots. This also explains why the provenance re-ranker CARR, which moves blame \emph{earlier} along artifact links, changes only \num{m14-carrv0-changed}--\num{gptA-carrv0-changed} of 126 DCS predictions and moves accuracy by at most 1.6 points (Table~\ref{tab:main}), even on the \num{linkedpct-alg}\% of algorithm-generated logs where the decisive step has a downstream link (DCS: \num{gptA-alg-dcs-lk}\% on linked vs \num{gptA-alg-dcs-ul}\% on unlinked logs for GPT-5.4-mini; \num{linkedpct-hand}\% of hand-crafted logs are linked). This matches Tracedown's report that a post-judge re-rank hurt \citep{nair2026gating}.
+
+\section{Conclusion}
+With lightweight judges, asking for scored candidates with an explicit earliest-error definition makes failure attribution on multi-agent logs more accurate and much harder to distract with a later error, at the cost of a single call to a small model. Two cheap controls matter for anyone comparing attribution methods: number the steps, and test with a planted later error. A natural next step is a re-ranker designed for the error DCS actually makes, blame placed too early, for example one that moves blame later along provenance links when the top candidate's output is never reused.
+
+\section*{Limitations}
+\textbf{Data.} All results are on Who\&When, whose logs come from two agent frameworks and whose labels are single decisive steps; some labels are debatable, and accuracy differences of a few points are within label noise. The hand-crafted split has 57--58 logs, so its intervals are wide. CARMA-Cascade plants one synthetic error per log with one rewriting model; real cascades may be more subtle, and the planted step may occasionally be a defensible answer.
+\textbf{Judges and runs.} We use three judges, each run once; GPT-5.4-mini runs at its API default sampling, so its numbers carry run-to-run variance we did not measure. We target lightweight judges by design and do not evaluate frontier judges; a stronger judge may be less distracted by a later error, so the cascade gain of DCS may shrink as judges improve. All judges see the correct final answer, as in the benchmark default; results without it may differ.
+\textbf{Scope of claims.} DCS-1 matches DCS on clean logs, and we did not run DCS-1 on CARMA-Cascade, so we cannot say whether the list itself or the prompt drives robustness to distraction. Our provenance re-ranker left DCS almost unchanged, and its graph is lexical; reasoning errors that leave no reused value are invisible to it, and other provenance signals might behave differently. Comparisons with published methods use their reported numbers with different judges and are indicative only.
+
+\section*{Ethical Considerations}
+We use the public Who\&When benchmark (MIT licence) and commercial APIs; no human subjects or personal data are involved. Failure attribution can help developers debug agent systems but could also be used to assign blame in deployed systems; its error rates (above 50\% here) make it unsuitable as sole evidence. AI assistants were used for coding help, literature search and language editing; all methods, numbers and claims were checked by the authors, and every result of ours in the paper is generated by script from the logged model outputs, which we will release.
+
+\bibliography{refs}
+
+\appendix
+\section{DCS prompt}\label{app:prompt}
+\small
+\textit{System:} You are an expert debugger of LLM multi-agent systems. You answer with strict JSON only.\\
+\textit{User:} A team of LLM agents tried to solve the problem below and FAILED. Every message in the log is a numbered step. Problem: \{question\} The correct final answer is: \{answer\} Failure log: \{numbered log\} List up to \{K\} candidate steps that contain a genuine error (wrong fact, wrong reasoning, wrong tool use, ignoring instructions, premature termination, failure to verify). Errors may cascade: a later step can look wrong only because it reused an earlier wrong result. For each candidate give the probability (0--1) that it is the DECISIVE error, i.e.\ the earliest error that, if corrected, would most likely have led to success; probabilities should sum to at most 1. Mark each candidate as `origin' (introduces a new error) or `propagated' (inherits an earlier one). Return ONLY JSON of the form: \{"candidates": [\{"step": <int>, "agent": "<name>", "p": <float>, "kind": "origin|propagated", "reason": "<short>"\}]\}
+\normalsize
+
+\section{Additional statistics}\label{app:stats}
+DCS lists the decisive step among its candidates in \num{gptA-alg-inlist}\% of algorithm-generated logs for GPT-5.4-mini (\num{m14-alg-inlist}\% Ministral-14B, \num{nemo-alg-inlist}\% Nemo), but ranks it first in only \num{gptA-alg-dcs}\%. Mean top-candidate probability is \num{gptA-alg-meanp} for GPT-5.4-mini and \num{m14-alg-meanp} for Ministral-14B, whose top-1 accuracy is \num{m14-alg-dcs}\% (expected calibration error \num{m14-ece}), so the Mistral probabilities are over-confident. Choosing the earliest listed candidate instead of the top one lowers accuracy (GPT-5.4-mini \num{gptA-alg-dcs_earliest}\%), consistent with DCS already erring early. On logs where the decisive step has a provenance link, \aaon{} reaches \num{gptA-alg-aaoidx-lk}\% and DCS \num{gptA-alg-dcs-lk}\% (GPT-5.4-mini); without one, \num{gptA-alg-aaoidx-ul}\% and \num{gptA-alg-dcs-ul}\%.
+
+\end{document}

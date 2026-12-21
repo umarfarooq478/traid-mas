@@ -26,7 +26,7 @@ def load(model, stem):
     return {r["tid"]: r for r in reversed(rows)}
 
 
-def predictor(model, variant, subset, method, gt=1, obs="L0"):
+def predictor(model, variant, subset, method, gt=1, obs="L0", official=False):
     """Return {tid: (row, (agent, step, ranked))} for a method name incl. derived DCS predictors."""
     derived = method in ("dcs_top1", "dcs_earliest", "dcs_origin", "carr_temporal", "carr")
     stem = f"{variant}_{subset}_{'dcs' if derived else method}_gt{gt}_{obs}"
@@ -36,7 +36,10 @@ def predictor(model, variant, subset, method, gt=1, obs="L0"):
         if derived:
             out[tid] = (r, E.derive(r)[method])
         else:
-            out[tid] = (r, (r.get("agent"), r.get("step"), []))
+            if official and "step_official" in r:  # official Who&When regexes (reproduction table only)
+                out[tid] = (r, (r.get("agent_official"), r.get("step_official"), []))
+            else:
+                out[tid] = (r, (r.get("agent"), r.get("step"), []))
     return out
 
 
@@ -74,8 +77,8 @@ def f1(x):
 
 
 NAMES = {"aao": "All-at-Once~\\cite{zhang2025whowhen}", "aao_idx": "All-at-Once + step numbers", "dcs1": "DCS prompt, $K{=}1$", "sbs": "Step-by-Step~\\cite{zhang2025whowhen}",
-         "bs": "Binary Search~\\cite{zhang2025whowhen}", "dcs_top1": "DCS top-1 (ours)", "dcs_earliest": "DCS earliest cand.",
-         "dcs_origin": "DCS earliest `origin' tag", "carr_temporal": "DCS + CARR, temporal graph", "carr": "\\textbf{DCS + CARR (ours)}"}
+         "bs": "Binary Search~\\cite{zhang2025whowhen}", "dcs_top1": "\\textbf{DCS (ours)}", "dcs_earliest": "DCS earliest cand.",
+         "dcs_origin": "DCS earliest `origin' tag", "carr_temporal": "DCS + CARR, temporal graph", "carr": "DCS + CARR (no effect)"}
 
 
 def main_table(model, variant, subset, methods, ids_from, label, caption, extra_cols=True):
@@ -91,11 +94,11 @@ def main_table(model, variant, subset, methods, ids_from, label, caption, extra_
         ids &= set(P[m]) if m in ids_from else ids
     ids = sorted(ids)
     S = {m: stats(P[m], ids) for m in P}
-    refm = "aao" if "aao" in S else "carr"
+    refm = "aao" if "aao" in S else "dcs_top1"
     ref = S.get(refm)
     lines = [f"\\begin{{table*}}[t]\n\\centering\n\\caption{{{caption} ($n={len(ids)}$).}}\n\\label{{{label}}}\n\\footnotesize",
              "\\setlength{\\tabcolsep}{4pt}\n\\begin{tabular}{@{}lcccccccccc@{}}\n\\toprule",
-             f"Method & Agent & Step & 95\\% CI & Acc@$\\pm$1 & Top-3 & RTR & WRE$\\downarrow$ & Calls & Tokens & $p$ vs {'AAO' if refm == 'aao' else 'CARR'} \\\\\n\\midrule"]
+             f"Method & Agent & Step & 95\\% CI & Acc@$\\pm$1 & Top-3 & RTR & WRE$\\downarrow$ & Calls & Tokens & $p$ vs {'AAO' if refm == 'aao' else 'DCS'} \\\\\n\\midrule"]
     for m, s in S.items():
         p = "--"
         if ref is not None and m != refm:
@@ -125,32 +128,32 @@ def main():
     rep = []
     for subset in ("alg", "hand"):
         for m in ("aao", "sbs", "bs"):
-            P = predictor(MAIN, "orig", subset, m)
+            P = predictor(MAIN, "orig", subset, m, official=True)
             if not P or (m in ("sbs", "bs") and len(P) < 60):  # incomplete sample runs are not reported
                 rep.append((subset, m, None)); continue
             s = stats(P, sorted(P))
             out[f"repro_{subset}_{m}"] = {k: v for k, v in s.items() if not k.startswith("_")}
             rep.append((subset, m, s))
     rep_hand_reported = {"aao": (55.17, 5.26), "sbs": (34.48, 7.02), "bs": (51.72, 6.90)}
-    lines = ["\\begin{table}[t]\n\\centering\n\\caption{Reproduction of the Who\\&When baselines (with ground truth). Reported: GPT-4o, Table~1 of~\\cite{zhang2025whowhen}. Reproduced: \\texttt{ministral-14b}; strict / lenient (official substring) scoring.}\n\\label{tab:repro}\n\\footnotesize\n\\setlength{\\tabcolsep}{3pt}",
+    lines = ["\\begin{table}[t]\n\\centering\n\\caption{Reproduction of the Who\\&When baselines (with ground truth). Reported: GPT-4o, Table~1 of~\\cite{zhang2025whowhen}. Reproduced: \\texttt{ministral-14b} with the official answer parser; strict / lenient (official substring) scoring.}\n\\label{tab:repro}\n\\footnotesize\n\\setlength{\\tabcolsep}{3pt}",
              "\\begin{tabular}{@{}llccccc@{}}\n\\toprule\n & & \\multicolumn{2}{c}{Reported} & \\multicolumn{3}{c}{Reproduced} \\\\\n\\cmidrule(lr){3-4}\\cmidrule(lr){5-7}\nSubset & Method & Agent & Step & $n$ & Agent & Step (strict / len.) \\\\\n\\midrule"]
     for subset, m, s in rep:
         ra, rs = (reported if subset == "alg" else rep_hand_reported)[m]
         if s is None:
-            lines.append(f"{'Alg.' if subset == 'alg' else 'Hand'} & {m.upper()} & {ra:.1f} & {rs:.1f} & -- & \\multicolumn{{2}}{{c}}{{not run / not completed}} \\\\")
+            lines.append(f"{'Alg.' if subset == 'alg' else 'Hand'} & {m.upper()} & {ra:.1f} & {rs:.1f} & -- & \\multicolumn{{2}}{{c}}{{not run}} \\\\")
         else:
             lines.append(f"{'Alg.' if subset == 'alg' else 'Hand'} & {m.upper()} & {ra:.1f} & {rs:.1f} & {s['n']} & {f1(s['agent'])} & {f1(s['step'])} / {f1(s['lenient'])} \\\\")
     lines.append("\\bottomrule\n\\end{tabular}\n\\end{table}")
     (TAB / "repro.tex").write_text("\n".join(lines), encoding="utf-8")
 
     # ---------- main comparisons ----------
-    full = main_table(MAIN, "orig", "alg", ["aao", "dcs_top1", "carr"], ["aao", "carr"], "tab:main_full",
+    full = main_table(MAIN, "orig", "alg", ["aao", "aao_idx", "dcs_top1", "carr"], ["aao", "carr"], "tab:main_full",
                       "Algorithm-generated subset, all trajectories: baseline vs. proposed (L0, with ground truth)")
-    sub = main_table(MAIN, "orig", "alg", ["aao", "sbs", "bs", "dcs_top1", "carr"], ["sbs", "bs"], "tab:main_sub",
+    sub = main_table(MAIN, "orig", "alg", ["aao", "sbs", "bs", "aao_idx", "dcs_top1", "carr"], ["sbs", "bs"], "tab:main_sub",
                      "Paired comparison of all methods on the fixed 60-trajectory algorithm-generated subset")
     hand = main_table(MAIN, "orig", "hand", ["aao", "dcs_top1", "carr"], ["aao", "carr"], "tab:main_hand",
                       "Hand-crafted (Magentic-One) subset, one log failed after retries")
-    abl = main_table(MAIN, "orig", "alg", ["dcs_top1", "dcs_earliest", "dcs_origin", "carr_temporal", "carr"], ["carr"], "tab:ablation",
+    abl = main_table(MAIN, "orig", "alg", ["dcs_top1", "dcs_earliest", "dcs_origin", "carr_temporal", "carr"], ["carr", "dcs_top1"], "tab:ablation",
                      "Ablation of the resolution step on the same DCS candidates (algorithm-generated)")
     for key, res in (("full", full), ("sub", sub), ("hand", hand), ("abl", abl)):
         if res:
@@ -232,7 +235,7 @@ def main():
     (TAB / "conditions.tex").write_text("\n".join(lines), encoding="utf-8")
 
     # ---------- backbone transfer ----------
-    bb = main_table("open-mistral-nemo", "orig", "alg", ["aao", "dcs_top1", "carr"], ["aao", "carr"], "tab:backbone",
+    bb = main_table("open-mistral-nemo", "orig", "alg", ["aao", "aao_idx", "dcs_top1", "carr"], ["aao", "carr"], "tab:backbone",
                     "Second backbone (\\texttt{open-mistral-nemo}), algorithm-generated subset")
     if bb:
         out["backbone"] = {m: {k: v for k, v in s.items() if not k.startswith("_")} for m, s in bb[0].items()}

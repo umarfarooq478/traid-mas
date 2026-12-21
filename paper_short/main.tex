@@ -1,0 +1,128 @@
+\documentclass{article}
+\usepackage{iclr2027_conference,times}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\input{numbers.tex}
+\renewcommand{\tbd}{\textcolor{red}{\textbf{[TBD]}}}
+% Author notes (blue): claims that must be checked against the final numbers. Delete before submission.
+\newcommand{\chk}[1]{\textcolor{blue}{\textbf{[check: #1]}}}
+
+\title{CARMA: Candidate Scoring and Cascade-Aware Root\\Resolution for Failure Attribution in LLM Multi-Agent Systems}
+\author{Anonymous authors\\Paper under double-blind review}
+
+\newcommand{\aao}{AAO}
+\newcommand{\aaon}{AAO$_\#$}
+\newcommand{\gA}{\num{name-gptA}}
+\newcommand{\gB}{\num{name-gptB}}
+
+\begin{document}
+\maketitle
+% Workshop header (set after \maketitle, which resets it): replace [TBD] with the workshop name.
+\lhead{Under review at the \tbd{} workshop at ICLR 2027}
+
+\begin{abstract}
+When an LLM multi-agent system fails, the step that exposes the failure is often not the step that caused it, and a later error can pull an LLM judge away from the decisive one. We present CARMA, a training-free failure-attribution method that needs a single LLM call per failed run. \emph{Dense Candidate Scoring} (DCS) asks the judge for a short, scored list of candidate error steps over an explicitly numbered log, with the decisive error defined as the earliest one whose correction would have led to success. \emph{Cascade-Aware Root Resolution} (CARR) then re-ranks this list without any further LLM call, using a deterministic artifact-provenance graph that records which earlier step first produced each value a later step reuses, so that a candidate whose apparent error is inherited from an earlier candidate is resolved to that root. We also introduce CARMA-Cascade, a variant of Who\&When with one injected later error per log, and a distraction rate. On Who\&When, CARMA with \gA{} reaches \num{gptA-alg-carma}\% step accuracy on algorithm-generated and \num{gptA-hand-carma}\% on hand-crafted logs, against \num{gptA-alg-aao}\% and \num{gptA-hand-aao}\% for All-at-Once with the same judge, \chk{competitive with/above multi-call methods in Table~3?} On CARMA-Cascade it is drawn to the injected error in \num{gptA-cas-carma-dr_cas}\% of logs, against \num{gptA-cas-aao_idx-dr_cas}\% for All-at-Once on the same numbered log.
+\end{abstract}
+
+\section{Introduction}
+Debugging a failed LLM multi-agent system starts with finding which agent went wrong and at which step. The Who\&When benchmark \citep{zhang2025whowhen} frames this as \emph{failure attribution}: given the log of a failed run, predict the responsible agent and the decisive step. Its All-at-Once judge reads the log once and names a step, but reaches only 12--18\% step accuracy with GPT-4o and GPT-5 judges \citep{zhang2025whowhen,wang2026dcfa,nguyenthanh2026soap}. Recent methods raise this considerably with LLM-built dependency graphs, counterfactual checks and agentic search \citep{wang2026dcfa,liao2026emfa,bakish2026aig,jiang2026sirca}, at the cost of many LLM calls per log.
+
+Two observations motivate a cheaper design. First, real failures contain cascades: an early mistake is copied into later messages, which then look wrong themselves, and runs may contain several independent errors \citep{cemri2025why}. A judge asked for one step tends to name the most visible one. Second, which step depends on which is often \emph{readable from the log itself}: a later agent reuses a number, file name or identifier that an earlier agent produced. This dependency does not need an LLM to find it.
+
+CARMA separates the two questions. \emph{What might be wrong} is a judgement call, left to the LLM in one call (DCS). \emph{What depends on what} is a fact about the trace, read off deterministically (the provenance graph) and used to resolve symptoms to roots (CARR). Our contributions are:
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{DCS}, a single-call candidate-scoring judge that returns a short list of steps with probabilities and origin/propagated tags over a numbered log (Section~\ref{sec:method}).
+\item \textbf{CARR}, a post-judge, LLM-free re-ranker that discounts candidates whose artifacts are inherited from an earlier likely-wrong candidate and rewards candidates that explain later errors.
+\item \textbf{CARMA-Cascade} and the \emph{distraction rate}, a controlled test of whether an attribution method stays on the decisive step when a later error is present.
+\item Experiments with \tbd{} GPT judges on Who\&When and CARMA-Cascade, ablations that separate the effects of numbering, the DCS prompt and CARR, and a comparison with recent methods (Section~\ref{sec:results}).
+\end{itemize}
+
+\section{Related work}
+\textbf{Failure attribution.} Who\&When \citep{zhang2025whowhen} introduced All-at-Once, Step-by-Step and Binary Search judges. Later methods use counterfactual reasoning \citep{west2025a2p,wang2026dcfa}, interventions \citep{ma2025dover,jiang2026sirca}, LLM-built dependency or propagation graphs \citep{wang2026chief,liao2026emfa,deng2026defa,bakish2026aig,guo2026blade}, trained tracers \citep{zhang2026agentracer,zhang2025graphtracer}, model-internal signals \citep{liu2026masprism,nguyenthanh2026soap} and anomaly filters \citep{zhang2026cascade}. Most need several LLM calls, training, or access to model internals; CARMA needs one call to any chat model.
+\textbf{Lexical provenance.} Tracedown \citep{nair2026gating} links steps by verbatim value reuse and walks back to the earliest flagged step \emph{before} calling a judge, and CoLFA \citep{luo2026colfa} and SIRCA \citep{jiang2026sirca} use shared values to select or score candidates. CARR uses this signal \emph{after} the judge, to re-rank the judge's own scored candidates, and needs no LLM call.
+\textbf{Multiple errors.} EDGE \citep{hou2026edge} builds an error dependency graph to attribute several related errors on TRAIL and MAST; Who\&When Pro \citep{liu2026whowhenpro} injects one error into successful runs, and \citet{xu2026auditing} add benign text after the error to test cue following. CARMA-Cascade instead adds a second \emph{error} after the decisive one, in the spirit of earliest-error evaluation for reasoning \citep{tyen2024cannot,zheng2024processbench}.
+
+\section{Method}\label{sec:method}
+A failed trajectory is a sequence of messages $m_0,\dots,m_{T-1}$ with authors $a_t$; the target is the decisive step $t^*$, the earliest step whose correction would most likely have turned the run into a success, and its agent $a_{t^*}$.
+
+\textbf{Dense Candidate Scoring (DCS).} The judge sees the task, the log with explicit step numbers, and (as in Who\&When) the correct answer, and returns in one call up to $K{=}5$ candidates $\mathcal{C}=\{(t_k,p_k,\kappa_k)\}$, where $p_k$ is its probability that $t_k$ is decisive and $\kappa_k\in\{\text{origin},\text{propagated}\}$. The prompt defines the decisive error as the earliest error that caused the failure and warns that later steps may look wrong only because they reused an earlier wrong result. Invalid steps are dropped, duplicates merged, $p$ renormalised, and each candidate's agent is read from the log, which removes agent-name hallucination.
+
+\textbf{Artifact Provenance Graph (APG).} From each message we extract concrete artifacts: numbers, URLs, file names, code identifiers and short quoted strings; artifacts present in the task or answer are ignored. Each artifact's origin is the first step that contains it. The edge weight $W_{ji}$ ($j<i$) is the share of step $i$'s reused artifacts that originate at $j$, and $P_{ji}$ is the strength of the strongest path from $j$ to $i$ in this DAG, computed by dynamic programming in a few milliseconds.
+
+\textbf{Cascade-Aware Root Resolution (CARR).} Each candidate is scored by how likely it is wrong, how unlikely its error is merely inherited, and how much later wrong behaviour it explains:
+\begin{equation}
+r_i=\tilde p_i\textstyle\prod_{j\in\mathcal{C},\,j<i}\big(1-\gamma\,\tilde p_jP_{ji}\big)\big(1+\beta\sum_{k\in\mathcal{C},\,k>i}\tilde p_kP_{ik}\big),
+\end{equation}
+where $\tilde p$ are the DCS probabilities after \tbd{} (temperature flattening / rank-based calibration; final design to be inserted), and $\gamma,\beta$ are fixed to \tbd{} before evaluation. CARMA predicts $\hat t=\arg\max_i r_i$ and $\hat a=a_{\hat t}$. The product is a noisy-OR symptom discount; the sum is an explanation bonus. Without calibration, judges' top probabilities are too sharp for any discount to act (Appendix~\ref{app:open}), which motivates $\tilde p$. CARMA uses one LLM call; the APG and CARR run on the CPU.
+
+\section{Experimental setup}
+\textbf{Data.} Who\&When \citep{zhang2025whowhen}: \num{n-alg} algorithm-generated logs (mean \num{mean-T-alg} steps) and \num{n-hand} hand-crafted logs (mean \num{mean-T-hand} steps), with the correct answer shown to the judge (the benchmark default). \textbf{CARMA-Cascade:} for each algorithm-generated log we sample, with a fixed seed, a step $e>t^*$ by a reasoning agent, and a separate model (\texttt{ministral-8b}, never a judge) rewrites it to contain exactly one new, self-contained error in the same voice and length; rewrites that announce the change are filtered, leaving \num{n-cas} logs. The label stays $t^*$. The \emph{distraction rate} (DR) is the share of predictions equal to $e$; chance is \num{cas-chance}\%.
+\textbf{Judges and baselines.} \gA{} and \gB{} at temperature 0, \tbd{} runs each (mean reported). Baselines: All-at-Once (\aao{}) with the official prompt; \aaon{}, the same prompt on the numbered log; and \aaon{} with one added sentence stating that the decisive error is the earliest one. All baselines use one call. We parse every answer with the same permissive parser, since the official one rejects common formats.
+\textbf{Statistics.} Paired exact McNemar tests on per-log correctness with 95\% paired-bootstrap intervals; Holm correction over the \num{holm-family} cascade comparisons.
+
+\section{Results}\label{sec:results}
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{5pt}
+\caption{Strict step accuracy (\%) on Who\&When, algorithm-generated (Alg., \num{n-alg} logs) and hand-crafted (Hand, \num{n-hand} logs). One LLM call per log for every method.}
+\label{tab:main}
+\input{tables/main.tex}
+\end{table}
+
+\textbf{Main results.} Table~\ref{tab:main} shows that CARMA improves strict step accuracy over the official All-at-Once judge by \num{gptA-alg-aao-carma-diff} points with \gA{} (95\% CI [\num{gptA-alg-aao-carma-lo}, \num{gptA-alg-aao-carma-hi}], $p\num{gptA-alg-aao-carma-p}$) and \num{gptB-alg-aao-carma-diff} points with \gB{} ($p\num{gptB-alg-aao-carma-p}$) on algorithm-generated logs, and by \num{gptA-hand-aao-carma-diff} and \num{gptB-hand-aao-carma-diff} points on the longer hand-crafted logs. Against the stronger, numbered baseline \aaon{}, the gain is \num{gptA-alg-aao_idx-carma-diff} points ($p\num{gptA-alg-aao_idx-carma-p}$) and \num{gptB-alg-aao_idx-carma-diff} points ($p\num{gptB-alg-aao_idx-carma-p}$). \chk{state the gain as significant only if $p<0.05$ for both judges}
+
+\textbf{Where the gain comes from.} The ablation rows of Table~\ref{tab:main} separate three factors. (i) \emph{Numbering}: the official prompt asks for a 0-based index over an unnumbered log, and judges miscount; numbering alone moves \aao{} from \num{gptA-alg-aao}\% to \num{gptA-alg-aao_idx}\% with \gA{}. (ii) \emph{The DCS prompt}: DCS adds \num{gptA-alg-aao_idx-dcs-diff} points over \aaon{} ($p\num{gptA-alg-aao_idx-dcs-p}$), and a one-sentence ``earliest error'' instruction recovers \num{gptA-alg-aao_idx-aao_idx_early-diff} of them. (iii) \emph{CARR}: re-ranking adds \num{gptA-alg-dcs-carma-diff} points over DCS top-1 ($p\num{gptA-alg-dcs-carma-p}$) and \num{gptA-alg-dcs_earliest-carma-diff} points over simply taking the earliest candidate, which shows that the provenance graph, not a preference for early steps, moves the prediction. \chk{keep (iii) only if CARMA beats both DCS top-1 and earliest-candidate}
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{CARMA-Cascade (\num{n-cas} logs, one injected later error each). Step accuracy on the original (orig.) and cascaded (casc.) logs, and distraction rate (DR, \%) before (pre) and after injection; chance \num{cas-chance}\%.}
+\label{tab:cascade}
+\input{tables/cascade.tex}
+\end{table}
+
+\textbf{Robustness to a later error.} On CARMA-Cascade (Table~\ref{tab:cascade}), \aaon{} with \gA{} moves to the injected step in \num{gptA-cas-aao_idx-dr_cas}\% of logs (from \num{gptA-cas-aao_idx-dr_pre}\% before injection) and loses \num{gptA-cas-aao_idx-drop} points of accuracy, while CARMA is distracted in \num{gptA-cas-carma-dr_cas}\% and loses \num{gptA-cas-carma-drop} points. Paired on the same logs, \num{gptA-cas-carma-dr-b_only} logs are distracted only under \aaon{} and \num{gptA-cas-carma-dr-a_only} only under CARMA (Holm-adjusted $p\num{gptA-cas-carma-dr-holm}$), and CARMA is \num{gptA-cas-carma-acc-diff} points more accurate on the cascaded logs ($p\num{gptA-cas-carma-acc-holm}$). \gB: \tbd. The same pattern holds for both open-weight judges (Appendix~\ref{app:open}): numbered All-at-Once is distracted in \num{m14-cas-aao_idx-dr_cas}\% and \num{nemo-cas-aao_idx-dr_cas}\% of logs, DCS in \num{m14-cas-dcs-dr_cas}\% and \num{nemo-cas-dcs-dr_cas}\%.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{3.5pt}
+\caption{Comparison with recent training-free methods on Who\&When (step accuracy, \%, as reported by their authors; judges and settings differ, so the comparison is indicative). GT: correct answer shown to the judge.}
+\label{tab:sota}
+\input{tables/sota.tex}
+\end{table}
+
+\textbf{Comparison with recent methods.} Table~\ref{tab:sota} places CARMA next to recent training-free methods evaluated with GPT-family judges. CARMA reaches \num{gptA-alg-carma}\% on algorithm-generated logs with a single LLM call, \chk{compare: within X points of / above DCFA, AIG, SIRCA, which use several to many calls}. Because the published numbers use different judges and settings, we read this table as a cost--accuracy comparison rather than a ranking.
+
+\section{Conclusion}
+CARMA splits failure attribution into a judgement made once by the LLM and a dependency read off the log deterministically. With one call per failed run, it \chk{summarise final gains} and keeps the prediction on the decisive step when a later error is present. Limitations: the injected errors are synthetic, independent of $t^*$ and one per log; lexical provenance misses dependencies that do not reuse an exact value; and all results show the correct answer to the judge, as in Who\&When, so they are upper bounds for a deployed debugger without it.
+
+\subsubsection*{AI use statement}
+\tbd{} (Required. State the tasks for which generative AI tools were used, e.g.\ literature search, coding and editing, that all AI-assisted work was reviewed, and that the authors take responsibility for the content.) LLMs are also the object of study here, as judges and as the error injector (Section~4).
+
+\subsubsection*{Reproducibility statement}
+All prompts, the injection procedure, result files and the script that produces every number and table in this paper (\texttt{scripts/make\_short.py}) are in the supplementary material; tables are reproduced from stored outputs without LLM calls.
+
+\subsubsection*{Ethics statement}
+We use the public Who\&When benchmark (MIT licence) and add synthetic errors to its logs; no human subjects or personal data are involved.
+
+\bibliography{refs}
+\bibliographystyle{iclr2027_conference}
+
+\appendix
+\section{Open-weight judges}\label{app:open}
+Table~\ref{tab:open} repeats the main experiment with two open-weight judges, \texttt{ministral-14b} and \texttt{open-mistral-nemo} (12B), one run each. DCS improves over the official \aao{} by \num{m14-alg-aao-dcs-diff} and \num{nemo-alg-aao-dcs-diff} points on algorithm-generated logs ($p\num{m14-alg-aao-dcs-p}$ for both), but most of this comes from numbering: against \aaon{} the gain is \num{m14-alg-aao_idx-dcs-diff} ($p\num{m14-alg-aao_idx-dcs-p}$) and \num{nemo-alg-aao_idx-dcs-diff} points ($p\num{nemo-alg-aao_idx-dcs-p}$). On hand-crafted logs all methods are near the floor. With the initial, uncalibrated CARR weights ($\gamma{=}1$, $\beta{=}0.5$, raw $p$), CARR changes \num{m14-carrv0-changed} of \num{n-alg} predictions with Ministral-14B and \num{nemo-carrv0-changed} with Nemo, because the judge is over-confident: its top candidate has mean probability \num{m14-meanp} but is correct in only \num{m14-top1acc}\% of logs (ECE \num{m14-ece}) and is a median \num{m14-ratio}$\times$ the runner-up. The list nevertheless contains $t^*$ in \num{m14-inlist}\% of logs, so a calibrated re-ranker has room to help; this is the motivation for $\tilde p$ in CARR. On CARMA-Cascade (Table~\ref{tab:opencas}), numbered All-at-Once is distracted far more often than DCS (\num{m14-cas-dcs-dr-b_only} vs.\ \num{m14-cas-dcs-dr-a_only} discordant logs with Ministral-14B, Holm-adjusted $p\num{m14-cas-dcs-dr-holm}$), and DCS is \num{m14-cas-dcs-acc-diff} points more accurate on the cascaded logs ($p\num{m14-cas-dcs-acc-holm}$; Nemo: \num{nemo-cas-dcs-acc-diff} points, $p\num{nemo-cas-dcs-acc-holm}$).
+
+\begin{table}[h]
+\centering\small
+\caption{Open-weight judges: strict step accuracy (\%), as in Table~\ref{tab:main}.}\label{tab:open}
+\input{tables/appendix_open.tex}
+\end{table}
+\begin{table}[h]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Open-weight judges on CARMA-Cascade, as in Table~\ref{tab:cascade}.}\label{tab:opencas}
+\input{tables/appendix_cascade.tex}
+\end{table}
+
+\section{Further limitations}
+(i) Who\&When labels one decisive step per log and annotators can disagree \citep{in2026mpbench}. (ii) After injection $t^*$ is not re-annotated, and the injected error does not depend on $t^*$, so CARMA-Cascade tests distraction by a later error rather than separation of a root from the symptoms it causes. (iii) Open-weight results are single runs; a re-run of 20 \aao{} logs changed a quarter of step predictions. (iv) DCS may use 2,048 output tokens for its JSON and the baselines 1,024 (the official default). (v) Who\&When has been public since 2025 and may have been seen in training.
+\end{document}

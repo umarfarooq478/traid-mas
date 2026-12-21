@@ -1,0 +1,360 @@
+{
+ "files": [
+  {
+   "model": "gpt-5.4-mini",
+   "file": "cascade_alg_aao_idx_gt1_L0",
+   "logs": 111,
+   "calls": 111,
+   "in_tok": 372135,
+   "out_tok": 13046,
+   "api_hours": 0.05,
+   "usd": 0.33780825
+  },
+  {
+   "model": "gpt-5.4-mini",
+   "file": "cascade_alg_dcs_gt1_L0",
+   "logs": 111,
+   "calls": 111,
+   "in_tok": 365031,
+   "out_tok": 24427,
+   "api_hours": 0.07,
+   "usd": 0.38369475
+  },
+  {
+   "model": "gpt-5.4-mini",
+   "file": "orig_alg_aao_gt1_L0",
+   "logs": 126,
+   "calls": 126,
+   "in_tok": 421813,
+   "out_tok": 14787,
+   "api_hours": 0.07,
+   "usd": 0.38290124999999997
+  },
+  {
+   "model": "gpt-5.4-mini",
+   "file": "orig_alg_aao_idx_gt1_L0",
+   "logs": 126,
+   "calls": 126,
+   "in_tok": 426117,
+   "out_tok": 14889,
+   "api_hours": 0.06,
+   "usd": 0.38658824999999997
+  },
+  {
+   "model": "gpt-5.4-mini",
+   "file": "orig_alg_dcs1_gt1_L0",
+   "logs": 126,
+   "calls": 126,
+   "in_tok": 418053,
+   "out_tok": 8887,
+   "api_hours": 0.04,
+   "usd": 0.35353125
+  },
+  {
+   "model": "gpt-5.4-mini",
+   "file": "orig_alg_dcs_gt1_L0",
+   "logs": 126,
+   "calls": 126,
+   "in_tok": 418053,
+   "out_tok": 27218,
+   "api_hours": 0.08,
+   "usd": 0.43602075
+  },
+  {
+   "model": "gpt-5.4-mini",
+   "file": "orig_hand_aao_gt1_L0",
+   "logs": 58,
+   "calls": 58,
+   "in_tok": 988312,
+   "out_tok": 6988,
+   "api_hours": 0.03,
+   "usd": 0.7726799999999999
+  },
+  {
+   "model": "gpt-5.4-mini",
+   "file": "orig_hand_dcs_gt1_L0",
+   "logs": 58,
+   "calls": 58,
+   "in_tok": 996572,
+   "out_tok": 15116,
+   "api_hours": 0.05,
+   "usd": 0.815451
+  },
+  {
+   "model": "gpt-5.6-sol",
+   "file": "cascade_alg_aao_idx_gt1_L0",
+   "logs": 30,
+   "calls": 30,
+   "in_tok": 90783,
+   "out_tok": 11727,
+   "api_hours": 0.05,
+   "usd": 0.805725
+  },
+  {
+   "model": "gpt-5.6-sol",
+   "file": "cascade_alg_dcs_gt1_L0",
+   "logs": 30,
+   "calls": 30,
+   "in_tok": 88863,
+   "out_tok": 14553,
+   "api_hours": 0.06,
+   "usd": 0.880905
+  },
+  {
+   "model": "gpt-5.6-sol",
+   "file": "orig_alg_aao_idx_gt1_L0",
+   "logs": 5,
+   "calls": 5,
+   "in_tok": 9867,
+   "out_tok": 1008,
+   "api_hours": 0.01,
+   "usd": 0.079575
+  },
+  {
+   "model": "gpt-5.6-sol",
+   "file": "orig_alg_dcs_gt1_L0",
+   "logs": 30,
+   "calls": 30,
+   "in_tok": 94700,
+   "out_tok": 15402,
+   "api_hours": 0.06,
+   "usd": 0.9355600000000001
+  },
+  {
+   "model": "ministral-14b-latest",
+   "file": "cascade_alg_aao_gt1_L0",
+   "logs": 111,
+   "calls": 111,
+   "in_tok": 405910,
+   "out_tok": 48023,
+   "api_hours": 0.16,
+   "usd": null
+  },
+  {
+   "model": "ministral-14b-latest",
+   "file": "cascade_alg_aao_idx_gt1_L0",
+   "logs": 111,
+   "calls": 111,
+   "in_tok": 409739,
+   "out_tok": 48837,
+   "api_hours": 0.17,
+   "usd": null
+  },
+  {
+   "model": "ministral-14b-latest",
+   "file": "cascade_alg_dcs_gt1_L0",
+   "logs": 111,
+   "calls": 111,
+   "in_tok": 402191,
+   "out_tok": 45466,
+   "api_hours": 0.15,
+   "usd": null
+  },
+  {
+   "model": "ministral-14b-latest",
+   "file": "orig_alg_aao_gt1_L0",
+   "logs": 127,
+   "calls": 127,
+   "in_tok": 467309,
+   "out_tok": 58961,
+   "api_hours": 0.19,
+   "usd": null
+  },
+  {
+   "model": "ministral-14b-latest",
+   "file": "orig_alg_aao_gt1_L0_rerun",
+   "logs": 20,
+   "calls": 20,
+   "in_tok": 58684,
+   "out_tok": 7929,
+   "api_hours": 0.02,
+   "usd": null
+  },
+  {
+   "model": "ministral-14b-latest",
+   "file": "orig_alg_aao_idx_gt1_L0",
+   "logs": 126,
+   "calls": 126,
+   "in_tok": 467708,
+   "out_tok": 59404,
+   "api_hours": 0.18,
+   "usd": null
+  },
+  {
+   "model": "ministral-14b-latest",
+   "file": "orig_alg_bs_gt1_L0",
+   "logs": 60,
+   "calls": 204,
+   "in_tok": 404004,
+   "out_tok": 616,
+   "api_hours": 0.05,
+   "usd": null
+  },
+  {
+   "model": "ministral-14b-latest",
+   "file": "orig_alg_dcs1_gt1_L0",
+   "logs": 126,
+   "calls": 126,
+   "in_tok": 459140,
+   "out_tok": 21822,
+   "api_hours": 0.09,
+   "usd": null
+  },
+  {
+   "model": "ministral-14b-latest",
+   "file": "orig_alg_dcs_gt1_L0",
+   "logs": 126,
+   "calls": 126,
+   "in_tok": 459140,
+   "out_tok": 50671,
+   "api_hours": 0.16,
+   "usd": null
+  },
+  {
+   "model": "ministral-14b-latest",
+   "file": "orig_hand_aao_gt1_L0",
+   "logs": 57,
+   "calls": 57,
+   "in_tok": 1024373,
+   "out_tok": 26195,
+   "api_hours": 0.1,
+   "usd": null
+  },
+  {
+   "model": "ministral-14b-latest",
+   "file": "orig_hand_dcs_gt1_L0",
+   "logs": 57,
+   "calls": 57,
+   "in_tok": 1032328,
+   "out_tok": 22355,
+   "api_hours": 0.09,
+   "usd": null
+  },
+  {
+   "model": "open-mistral-nemo",
+   "file": "cascade_alg_aao_gt1_L0",
+   "logs": 111,
+   "calls": 111,
+   "in_tok": 405910,
+   "out_tok": 64797,
+   "api_hours": 0.18,
+   "usd": null
+  },
+  {
+   "model": "open-mistral-nemo",
+   "file": "cascade_alg_aao_idx_gt1_L0",
+   "logs": 111,
+   "calls": 111,
+   "in_tok": 409739,
+   "out_tok": 65093,
+   "api_hours": 0.17,
+   "usd": null
+  },
+  {
+   "model": "open-mistral-nemo",
+   "file": "cascade_alg_dcs_gt1_L0",
+   "logs": 111,
+   "calls": 111,
+   "in_tok": 402191,
+   "out_tok": 48611,
+   "api_hours": 0.18,
+   "usd": null
+  },
+  {
+   "model": "open-mistral-nemo",
+   "file": "orig_alg_aao_gt1_L0",
+   "logs": 126,
+   "calls": 126,
+   "in_tok": 463357,
+   "out_tok": 80839,
+   "api_hours": 0.36,
+   "usd": null
+  },
+  {
+   "model": "open-mistral-nemo",
+   "file": "orig_alg_aao_idx_gt1_L0",
+   "logs": 126,
+   "calls": 126,
+   "in_tok": 467708,
+   "out_tok": 77212,
+   "api_hours": 0.23,
+   "usd": null
+  },
+  {
+   "model": "open-mistral-nemo",
+   "file": "orig_alg_dcs1_gt1_L0",
+   "logs": 126,
+   "calls": 126,
+   "in_tok": 459140,
+   "out_tok": 24670,
+   "api_hours": 0.09,
+   "usd": null
+  },
+  {
+   "model": "open-mistral-nemo",
+   "file": "orig_alg_dcs_gt1_L0",
+   "logs": 126,
+   "calls": 126,
+   "in_tok": 459140,
+   "out_tok": 55532,
+   "api_hours": 0.2,
+   "usd": null
+  },
+  {
+   "model": "open-mistral-nemo",
+   "file": "orig_hand_aao_gt1_L0",
+   "logs": 57,
+   "calls": 57,
+   "in_tok": 1024373,
+   "out_tok": 30947,
+   "api_hours": 0.1,
+   "usd": null
+  },
+  {
+   "model": "open-mistral-nemo",
+   "file": "orig_hand_dcs_gt1_L0",
+   "logs": 57,
+   "calls": 57,
+   "in_tok": 1032328,
+   "out_tok": 24054,
+   "api_hours": 0.08,
+   "usd": null
+  }
+ ],
+ "per_model": {
+  "gpt-5.4-mini": {
+   "logs": 842.0,
+   "calls": 842.0,
+   "in_tok": 4406086.0,
+   "out_tok": 125358.0,
+   "api_hours": 0.45259527777777775,
+   "usd": 3.8686754999999997
+  },
+  "gpt-5.6-sol": {
+   "logs": 95.0,
+   "calls": 95.0,
+   "in_tok": 284213.0,
+   "out_tok": 42690.0,
+   "api_hours": 0.1746075,
+   "usd": 2.701765
+  },
+  "ministral-14b-latest": {
+   "logs": 1032.0,
+   "calls": 1176.0,
+   "in_tok": 5590526.0,
+   "out_tok": 390279.0,
+   "api_hours": 1.3449797222222224,
+   "usd": null
+  },
+  "open-mistral-nemo": {
+   "logs": 951.0,
+   "calls": 951.0,
+   "in_tok": 5123886.0,
+   "out_tok": 471755.0,
+   "api_hours": 1.5895233333333332,
+   "usd": null
+  }
+ },
+ "plans": {},
+ "prices_source": "OpenAI official pricing page (platform.openai.com/docs/pricing), read 2026-12-17, Standard tier, short context (<=272K input tokens)"
+}

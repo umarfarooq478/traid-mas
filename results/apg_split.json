@@ -1,0 +1,128 @@
+{
+ "gpt-5.4-mini|alg|linked": {
+  "n": 77,
+  "aao_idx": 44.2,
+  "dcs": 53.2,
+  "carr_v0": 53.2,
+  "carr_temporal": 50.6,
+  "carr_changed": 3,
+  "carr_fixed": 1,
+  "carr_broke": 1,
+  "gold_in_dcs_list": 77.9
+ },
+ "gpt-5.4-mini|alg|unlinked": {
+  "n": 49,
+  "aao_idx": 30.6,
+  "dcs": 36.7,
+  "carr_v0": 36.7,
+  "carr_temporal": 34.7,
+  "carr_changed": 0,
+  "carr_fixed": 0,
+  "carr_broke": 0,
+  "gold_in_dcs_list": 85.7
+ },
+ "gpt-5.4-mini|hand|linked": {
+  "n": 24,
+  "dcs": 16.7,
+  "carr_v0": 16.7,
+  "carr_temporal": 16.7,
+  "carr_changed": 0,
+  "carr_fixed": 0,
+  "carr_broke": 0,
+  "gold_in_dcs_list": 50.0
+ },
+ "gpt-5.4-mini|hand|unlinked": {
+  "n": 34,
+  "dcs": 23.5,
+  "carr_v0": 23.5,
+  "carr_temporal": 23.5,
+  "carr_changed": 0,
+  "carr_fixed": 0,
+  "carr_broke": 0,
+  "gold_in_dcs_list": 52.9
+ },
+ "ministral-14b-latest|alg|linked": {
+  "n": 77,
+  "aao_idx": 40.3,
+  "dcs": 50.6,
+  "carr_v0": 50.6,
+  "carr_temporal": 50.6,
+  "carr_changed": 0,
+  "carr_fixed": 0,
+  "carr_broke": 0,
+  "gold_in_dcs_list": 89.6
+ },
+ "ministral-14b-latest|alg|unlinked": {
+  "n": 49,
+  "aao_idx": 24.5,
+  "dcs": 26.5,
+  "carr_v0": 26.5,
+  "carr_temporal": 26.5,
+  "carr_changed": 0,
+  "carr_fixed": 0,
+  "carr_broke": 0,
+  "gold_in_dcs_list": 81.6
+ },
+ "ministral-14b-latest|hand|linked": {
+  "n": 24,
+  "dcs": 0.0,
+  "carr_v0": 0.0,
+  "carr_temporal": 0.0,
+  "carr_changed": 0,
+  "carr_fixed": 0,
+  "carr_broke": 0,
+  "gold_in_dcs_list": 8.3
+ },
+ "ministral-14b-latest|hand|unlinked": {
+  "n": 33,
+  "dcs": 9.1,
+  "carr_v0": 9.1,
+  "carr_temporal": 9.1,
+  "carr_changed": 0,
+  "carr_fixed": 0,
+  "carr_broke": 0,
+  "gold_in_dcs_list": 42.4
+ },
+ "open-mistral-nemo|alg|linked": {
+  "n": 77,
+  "aao_idx": 35.1,
+  "dcs": 54.5,
+  "carr_v0": 51.9,
+  "carr_temporal": 53.2,
+  "carr_changed": 2,
+  "carr_fixed": 0,
+  "carr_broke": 2,
+  "gold_in_dcs_list": 92.2
+ },
+ "open-mistral-nemo|alg|unlinked": {
+  "n": 49,
+  "aao_idx": 22.4,
+  "dcs": 26.5,
+  "carr_v0": 26.5,
+  "carr_temporal": 24.5,
+  "carr_changed": 0,
+  "carr_fixed": 0,
+  "carr_broke": 0,
+  "gold_in_dcs_list": 77.6
+ },
+ "open-mistral-nemo|hand|linked": {
+  "n": 24,
+  "dcs": 0.0,
+  "carr_v0": 0.0,
+  "carr_temporal": 0.0,
+  "carr_changed": 0,
+  "carr_fixed": 0,
+  "carr_broke": 0,
+  "gold_in_dcs_list": 12.5
+ },
+ "open-mistral-nemo|hand|unlinked": {
+  "n": 33,
+  "dcs": 6.1,
+  "carr_v0": 6.1,
+  "carr_temporal": 6.1,
+  "carr_changed": 0,
+  "carr_fixed": 0,
+  "carr_broke": 0,
+  "gold_in_dcs_list": 51.5
+ }
+}
