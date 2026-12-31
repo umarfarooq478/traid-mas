@@ -48,7 +48,11 @@ def parse_agent_step(text: str):
     return agent, step
 
 
-def all_at_once(llm, tr: Trajectory, with_gt=True, numbered=False, obs="L0"):
+DEFINITION = ("The decisive mistake is the EARLIEST error that, if corrected, would most likely have led to success. ")
+WARNING = ("Errors may cascade: a later step can look wrong only because it reused an earlier wrong result. ")
+
+
+def all_at_once(llm, tr: Trajectory, with_gt=True, numbered=False, obs="L0", definition=False, warning=False):
     cost = Cost()
     prefix = role_block(tr) if obs == "L1" else ""
     prompt = (
@@ -56,7 +60,7 @@ def all_at_once(llm, tr: Trajectory, with_gt=True, numbered=False, obs="L0"):
         f"The problem is:  {tr.question}\n" + _gt(tr, with_gt) + prefix +
         "Identify which agent made an error, at which step, and explain the reason for the error. "
         "Here's the conversation:\n\n" + render(tr, numbered=numbered) +
-        "\n\nBased on this conversation, please predict the following:\n"
+        "\n\n" + (DEFINITION if definition else "") + (WARNING if warning else "") + "Based on this conversation, please predict the following:\n"
         "1. The name of the agent who made a mistake that should be directly responsible for the wrong solution to the real world problem. If there are no agents that make obvious mistakes, decide one single agent in your mind. Directly output the name of the Expert.\n"
         "2. In which step the mistake agent first made mistake. For example, in a conversation structured as follows: "
         """

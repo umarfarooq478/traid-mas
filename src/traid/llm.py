@@ -67,7 +67,8 @@ class Gemini:
 
     def __call__(self, prompt: str, system: str = "") -> LLMResult:
         cfg = self._cfg()
-        h = hashlib.sha256(json.dumps([self.model, system, prompt, cfg], sort_keys=True).encode()).hexdigest()
+        key = [self.model, system, prompt, cfg] + ([os.environ["LLM_RUN_SALT"]] if os.environ.get("LLM_RUN_SALT") else [])
+        h = hashlib.sha256(json.dumps(key, sort_keys=True).encode()).hexdigest()
         path = CACHE_DIR / f"{h}.json"
         if path.exists():
             d = json.loads(path.read_text(encoding="utf-8"))
@@ -144,7 +145,8 @@ class OpenAICompat(Gemini):
             eff = os.environ.get("OPENAI_REASONING_EFFORT")
             if eff:
                 cfg["reasoning_effort"] = eff
-        h = hashlib.sha256(json.dumps([self.model, system, prompt, cfg], sort_keys=True).encode()).hexdigest()
+        key = [self.model, system, prompt, cfg] + ([os.environ["LLM_RUN_SALT"]] if os.environ.get("LLM_RUN_SALT") else [])
+        h = hashlib.sha256(json.dumps(key, sort_keys=True).encode()).hexdigest()
         path = CACHE_DIR / f"{h}.json"
         if path.exists():
             d = json.loads(path.read_text(encoding="utf-8"))

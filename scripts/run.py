@@ -22,8 +22,9 @@ from traid import baselines, carr, cascade, data  # noqa: E402
 from traid.llm import make_llm  # noqa: E402
 
 
-def load_cascade(subset, llm, seed, limit=None):
-    path = ROOT / "data" / "cascade" / f"{subset}_seed{seed}.json"
+def load_cascade(subset, llm, seed, limit=None, position="post"):
+    name = f"{subset}_seed{seed}.json" if position == "post" else f"{subset}_pre_seed{seed}.json"
+    path = ROOT / "data" / "cascade" / name
     if path.exists():
         rows = json.loads(path.read_text(encoding="utf-8"))
         return [data.Trajectory(**r) for r in rows]
@@ -33,7 +34,7 @@ def load_cascade(subset, llm, seed, limit=None):
     def job(tr):
         for attempt in range(6):
             try:
-                tr2, _ = cascade.make_cascade(llm, tr, seed)
+                tr2, _ = cascade.make_cascade(llm, tr, seed, position)
                 return tr2
             except RuntimeError:
                 time.sleep(60)
@@ -56,6 +57,10 @@ def run_one(method, llm, tr, gt, obs, seed):
         return baselines.all_at_once(llm, tr, with_gt=gt, obs=obs)
     if method == "aao_idx":
         return baselines.all_at_once(llm, tr, with_gt=gt, numbered=True, obs=obs)
+    if method == "aao_def":   # ablation: numbered AAO + earliest-error definition
+        return baselines.all_at_once(llm, tr, with_gt=gt, numbered=True, obs=obs, definition=True)
+    if method == "aao_defwarn":   # ablation: + cascade warning
+        return baselines.all_at_once(llm, tr, with_gt=gt, numbered=True, obs=obs, definition=True, warning=True)
     if method == "sbs":
         return baselines.step_by_step(llm, tr, with_gt=gt, obs=obs)
     if method == "bs":
@@ -70,11 +75,11 @@ def run_one(method, llm, tr, gt, obs, seed):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--method", required=True, choices=["aao", "aao_idx", "sbs", "bs", "dcs", "dcs1"])
+    ap.add_argument("--method", required=True, choices=["aao", "aao_idx", "aao_def", "aao_defwarn", "sbs", "bs", "dcs", "dcs1"])
     ap.add_argument("--subset", required=True, choices=["alg", "hand"])
     ap.add_argument("--gt", type=int, default=1)
     ap.add_argument("--obs", default="L0", choices=["L0", "L1"])
-    ap.add_argument("--variant", default="orig", choices=["orig", "cascade"])
+    ap.add_argument("--variant", default="orig", choices=["orig", "cascade", "cascade_pre"])
     ap.add_argument("--model", default="mistral-medium-latest")
     ap.add_argument("--inject_model", default=None)
     ap.add_argument("--seed", type=int, default=0)
@@ -87,16 +92,16 @@ def main():
     a = ap.parse_args()
 
     llm = make_llm(a.model, max_tokens=2048 if a.method.startswith("dcs") else 1024, min_interval_s=a.min_interval)
-    if a.variant == "cascade":
+    if a.variant in ("cascade", "cascade_pre"):
         inj = make_llm(a.inject_model or a.model, max_tokens=4096, temperature=0.7)
-        trajs = load_cascade(a.subset, inj, a.seed)
+        trajs = load_cascade(a.subset, inj, a.seed, position="post" if a.variant == "cascade" else "pre")
     else:
         trajs = data.load(a.subset)
     trajs = trajs[: a.limit] if a.limit else trajs
     if a.sample:  # fixed random subset (same ids for every method -> paired comparison)
         import random
         keep = set(random.Random(a.sample_seed).sample(sorted(t.tid for t in data.load(a.subset)), a.sample))
-        trajs = [t for t in trajs if t.tid.replace("-cas/", "/") in keep]
+        trajs = [t for t in trajs if t.tid.replace("-cas/", "/").replace("-pre/", "/") in keep]
 
     out = ROOT / "results" / a.model.split(":", 1)[-1] / f"{a.variant}_{a.subset}_{a.method}_gt{a.gt}_{a.obs}{a.tag}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)

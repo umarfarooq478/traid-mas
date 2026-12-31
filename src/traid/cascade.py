@@ -32,25 +32,29 @@ def inject_prompt(tr: Trajectory, e: int) -> str:
     )
 
 
-def choose_step(tr: Trajectory, rng: random.Random):
+def choose_step(tr: Trajectory, rng: random.Random, position: str = "post"):
     t = tr.mistake_step
-    pool = [i for i in range(t + 1, tr.T)
+    # post: a later step e > t*.  pre: an earlier step 1 <= e < t* (step 0 holds the task brief and is never edited).
+    rng_ = range(t + 1, tr.T) if position == "post" else range(1, t)
+    pool = [i for i in rng_
             if not any(k in tr.steps[i][0].lower() for k in NON_AGENT) and len(tr.steps[i][1]) >= 80]
     return rng.choice(pool) if pool else None
 
 
-def make_cascade(llm, tr: Trajectory, seed: int = 0):
+def make_cascade(llm, tr: Trajectory, seed: int = 0, position: str = "post"):
     rng = random.Random(f"{seed}-{tr.tid}")
-    e = choose_step(tr, rng)
+    e = choose_step(tr, rng, position)
     if e is None:
         return None, None
     r = llm(inject_prompt(tr, e), system=INJECT_SYSTEM)
     new = r.text.strip()
+    # some models echo the prompt delimiters and append a note after them, e.g. ">>> *(Error introduced: ...)*"
+    new = new.removeprefix("<<<").split(">>>")[0].strip()
     old = tr.steps[e][1]
     if not new or new == old.strip() or not (0.4 * len(old[:6000]) <= len(new) <= 2.5 * len(old[:6000]) + 200):
         return None, r
     tr2 = copy.deepcopy(tr)
     tr2.steps[e] = (tr.steps[e][0], new + (old[6000:] if len(old) > 6000 else ""))
-    tr2.tid = tr.tid.replace("/", "-cas/")
+    tr2.tid = tr.tid.replace("/", "-cas/" if position == "post" else "-pre/")
     tr2.extra_error_steps = [e]
     return tr2, r
