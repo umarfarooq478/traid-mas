@@ -49,3 +49,10 @@ API costs are rough estimates for GPT-5.4-mini, based on our logged tokens (DCS 
 - Confirmed, with a nuance: "Your qualification as a service contributor must cover the track of the submission". Two publications in the ACL Anthology qualify a person for all tracks. Someone qualified only through external venues such as ICLR or NeurIPS counts for the tracks that match those venues' field. Interpretability and Analysis needs ACL Anthology publications or a matching external venue. OpenReview's qualifications checker shows which tracks a person qualifies for.
 - Authors: the author list is frozen at submission (4 Jan). All authors need OpenReview profiles with ORCID, plus DBLP and ACL Anthology links where they have them, by 11 Jan. Papers in a clearly wrong track are desk-rejected.
 - ACL 2027 is reachable only through the January cycle. The dates page lists no later cycle yet. ARR runs about 5 cycles a year, so the next one would feed later venues such as EMNLP 2027.
+
+## Status update (2027-01-01)
+
+Done, GPT-5.4-mini (spend about $6): #4 errors planted before t* (65 logs), #7 DCS-1 on the cascade, #13 runs without the correct answer,
+#3 prompt ablation (+definition, +warning), #12a three runs. Result: DCS resists later errors but is drawn to earlier ones
+as often as AAO# (64.6 vs 63.1%), so the paper is reframed as an analysis of position preferences.
+Open: Mistral judges on the before-t* set (key limited to 2 requests/min), #6 human check, #10 other baselines, #5, #14.

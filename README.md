@@ -151,3 +151,20 @@ Baseline prompts are taken from the official Who&When repository (MIT licence, Â
 
 CARMA-Cascade (14b): AAO 6.9 (n=58) vs DCS 41.4 on the same logs; DCS over all 111: 45.9, distraction rate 5.4%.
 See `paper/main.pdf` and `research/deviation_log.md` for what was and was not run.
+
+## Revision experiments (two-sided CARMA-Cascade, ablation, no-answer, repeats)
+
+```bash
+export OPENAI_API_KEY=...  MISTRAL_API_KEY=...
+python scripts/build_cascade_pre.py                      # errors planted before t* (ministral-8b) -> data/cascade/alg_pre_seed0.json
+for m in aao_idx dcs1 dcs; do
+  python scripts/run.py --model openai:gpt-5.4-mini --method $m --subset alg --variant cascade_pre
+  python scripts/run.py --model openai:gpt-5.4-mini --method $m --subset alg --gt 0      # no correct answer
+done
+python scripts/run.py --model openai:gpt-5.4-mini --method dcs1 --subset alg --variant cascade
+python scripts/run.py --model openai:gpt-5.4-mini --method aao_def     --subset alg     # ablation: + definition
+python scripts/run.py --model openai:gpt-5.4-mini --method aao_defwarn --subset alg     # + propagation warning
+LLM_RUN_SALT=run2 python scripts/run.py --model openai:gpt-5.4-mini --method dcs --subset alg --tag _r2   # repeat run
+python scripts/make_rev_numbers.py                       # -> paper_acl/rev_numbers.tex
+python scripts/budget.py                                 # spend of the current round
+```
