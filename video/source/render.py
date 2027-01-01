@@ -21,7 +21,7 @@ AAO = (120, 134, 156); AAON = (242, 184, 75); DCS1 = (60, 200, 180); DCSC = (91,
 RED = (255, 93, 93); ORANGE = (255, 159, 67); GREEN = (76, 214, 138); PURPLE = (190, 120, 255)
 
 SCENE_ORDER = ["title", "problem", "propagate", "bench", "numbering", "dcs", "clean",
-               "cascade", "cascres", "carr", "why", "limits", "takeaways"]
+               "cascade", "cascres", "pre", "why", "limits", "takeaways"]
 
 def mix(c, a, bg=BG):
     return tuple(int(bg[i] + (c[i] - bg[i]) * a) for i in range(3))
@@ -74,7 +74,7 @@ def base(title, sid):
         text(d, (110, 70), title, 58, TXT, bold=True)
         d.rounded_rectangle((110, 152, 230, 160), radius=4, fill=DCSC)
     # footer
-    text(d, (110, 1020), "Distracted by the Last Error?  ·  Scored candidates for failure attribution", 24, MUTED)
+    text(d, (110, 1020), "Drawn to the Wrong Error  ·  Position preferences of LLM judges", 24, MUTED)
     if sid in SCENE_ORDER:
         i = SCENE_ORDER.index(sid); n = len(SCENE_ORDER)
         for j in range(n):
@@ -124,12 +124,12 @@ def fade(d, beat, k, p, fn):
 
 # ---------- scenes ----------
 def s_title(d, k, p):
-    text(d, (W // 2, 300), "Distracted by the Last Error?", 92, TXT, bold=True, anchor="mm")
-    text(d, (W // 2, 410), "Scored Candidates for Failure Attribution", 54, DCSC, anchor="mm")
-    text(d, (W // 2, 480), "in Multi-Agent LLM Logs", 54, DCSC, anchor="mm")
+    text(d, (W // 2, 300), "Drawn to the Wrong Error", 92, TXT, bold=True, anchor="mm")
+    text(d, (W // 2, 410), "Position Preferences of LLM Judges", 54, DCSC, anchor="mm")
+    text(d, (W // 2, 480), "in Multi-Agent Failure Attribution", 54, DCSC, anchor="mm")
     text(d, (W // 2, 580), "M. U. Farooq  ·  FAST-NUCES  ·  ACL Rolling Review short paper", 32, MUTED, anchor="mm")
     def agenda(a):
-        items = ["The problem", "Benchmark", "Numbering control", "DCS method", "CARMA-Cascade", "A negative result"]
+        items = ["The problem", "Benchmark", "Numbering control", "DCS prompt", "Error after t*", "Error before t*"]
         x = 190; y = 720
         for i, it in enumerate(items):
             aa = max(0, min(1, a * 2.2 - i * 0.22))
@@ -338,13 +338,13 @@ def s_cascade(d, k, p):
     draw_log(d, 110, 220, states, w=1150)
     LOG[:] = show
     def rew(a):
-        text(d, (1300, 220 + 5 * 92 + 38), "planted later error", 32, mix(PURPLE, a), bold=True, anchor="lm")
+        text(d, (1300, 220 + 5 * 92 + 38), "planted error", 32, mix(PURPLE, a), bold=True, anchor="lm")
         box(d, (1300, 480, 1810, 680), fill=mix(PANEL, a), outline=mix(PURPLE, a))
-        para(d, (1330, 500), "A step after t*, written by a reasoning agent, is rewritten by ministral-8b (never a judge) to hold one new, self-contained error.", 27, 460, mix(TXT, a))
+        para(d, (1330, 500), "A step after t* (or, in a second set, before t*), written by a reasoning agent, is rewritten by ministral-8b (never a judge) to hold one new, self-contained error.", 24, 460, mix(TXT, a))
     fade(d, 1, k, p, rew)
     def lab(a):
         text(d, (1300, 220 + 2 * 92 + 38), "gold label stays t* = 2", 32, mix(GREEN, a), bold=True, anchor="lm")
-        text(d, (110, 880), "111 logs after filtering rewrites that announce the change", 30, mix(MUTED, a))
+        text(d, (110, 880), "111 logs with a later error, 65 with an earlier one; the planted error is independent", 30, mix(MUTED, a))
     fade(d, 2, k, p, lab)
     def dr(a):
         box(d, (1300, 760, 1810, 940), fill=mix(PANEL2, a), outline=mix(PURPLE, a))
@@ -366,42 +366,28 @@ def s_cascres(d, k, p):
          ylabel="step accuracy (%)", label_size=26, val_size=22, gap=0.2)
     def note(a):
         box(d, (170, 930, 1810, 1000), fill=mix(PANEL2, a), outline=mix(DCSC, a), r=14)
-        text(d, (990, 965), "Cascaded logs, DCS vs AAO#:  +19.8  ·  +25.2  ·  +13.5 points   (all Holm-significant; distraction too)", 28, mix(TXT, a), bold=True, anchor="mm")
+        text(d, (990, 965), "DCS vs AAO#: +19.8 · +25.2 · +13.5 points (Holm-significant)   ·   DCS-1 DR: 54.1% (GPT)", 28, mix(TXT, a), bold=True, anchor="mm")
     fade(d, 3, k, p, note)
 
-def s_carr(d, k, p):
-    def graph(a):
-        xs = [220 + i * 230 for i in range(7)]; y = 400
-        for (i, j, lab) in [(2, 4, "48,200"), (4, 5, "20.2%"), (0, 3, "growth")]:
-            x1, x2 = xs[i], xs[j]; mid = (x1 + x2) / 2; hgt = 60 + 40 * (j - i)
-            d.arc((x1, y - hgt, x2, y + hgt), 180, 360, fill=mix(DCSC, a), width=4)
-            text(d, (mid, y - hgt - 12), lab, 26, mix(DCSC, a), mono=True, anchor="mb")
-        for i, x in enumerate(xs):
-            col = RED if i == 2 else (ORANGE if i in (4, 5) else LINE)
-            d.ellipse((x - 46, y - 46, x + 46, y + 46), fill=mix(PANEL2, a), outline=mix(col, a), width=4)
-            text(d, (x, y), str(i), 40, mix(TXT, a), bold=True, anchor="mm")
-        text(d, (110, 500), "Lexical artifact graph: steps linked by reused values (numbers, file names, identifiers)", 30, mix(MUTED, a))
-    fade(d, 0, k, p, graph)
-    def formula(a):
-        box(d, (110, 580, 1810, 790), fill=mix(PANEL, a), outline=mix(LINE, a))
-        text(d, (150, 605), "CARR re-ranks DCS candidates", 32, mix(TXT, a), bold=True)
-        text(d, (150, 665), "r_i = p_i · Π_{j<i} (1 − γ p_j P_ji) · (1 + β Σ_{k>i} p_k P_ik)", 36, mix(DCSC, a), mono=True)
-        text(d, (150, 735), "down-weight steps fed by an earlier strong candidate; up-weight sources   (γ = 1, β = 0.5)", 26, mix(MUTED, a))
-    fade(d, 1, k, p, formula)
-    def res(a):
-        box(d, (110, 830, 1810, 960), fill=mix((60, 30, 38), a), outline=mix(RED, a))
-        text(d, (960, 895), "Changed ≤ 3 of 126 predictions  ·  accuracy moved by ≤ 1.6 points", 40, mix(TXT, a), bold=True, anchor="mm")
-    fade(d, 2, k, p, res)
+def s_pre(d, k, p):
+    pv = lambda b: vis(b, k, p)
+    legend(d, 110, 195, [("AAO#", AAON), ("DCS-1", DCS1), ("DCS", DCSC)], size=26)
+    G = ["error after t*", "error before t*"]
+    bars(d, 170, 330, 800, 520, G, [("a", AAON, [48.6, 63.1], 1), ("b", DCS1, [54.1, 44.6], 3), ("c", DCSC, [23.4, 64.6], 1)], pv,
+         ymax=80, ylabel="distraction rate (%), GPT-5.4-mini", label_size=28, val_size=24, gap=0.25)
+    bars(d, 1090, 330, 720, 520, ["clean", "planted before"], [("a", AAON, [30.8, 12.3], 2), ("b", DCS1, [44.6, 27.7], 3), ("c", DCSC, [35.4, 7.7], 2)], pv,
+         ymax=60, ylabel="step accuracy (%), 65 logs", label_size=28, val_size=24, gap=0.25)
+    def note(a):
+        box(d, (170, 930, 1810, 1000), fill=mix(PANEL2, a), outline=mix(RED, a), r=14)
+        text(d, (990, 965), "A ranked list moves blame earlier: no one-call judge is robust on both sides", 30, mix(TXT, a), bold=True, anchor="mm")
+    fade(d, 3, k, p, note)
 
 def s_why(d, k, p):
     pv = lambda b: vis(b, k, p)
     if k <= 1:
-        bars(d, 200, 330, 650, 520, ["algorithm", "hand-crafted"], [("l", DCS1, [61.1, 41.4], 0)], pv, ymax=100,
-             ylabel="% logs where t* has a downstream link")
-        if k >= 1:
-            bars(d, 1100, 330, 650, 520, ["linked", "unlinked"], [("d", DCSC, [53.2, 36.7], 1)], pv, ymax=60,
-                 ylabel="DCS accuracy (%), GPT-5.4-mini")
-            fade(d, 1, k, p, lambda a: text(d, (1100, 200), "CARR still does nothing on linked logs", 34, mix(TXT, a), bold=True))
+        bars(d, 300, 330, 1300, 520, ["GPT-5.4m", "Min-14B", "Nemo"], [("a", AAON, [14.4, 9.0, 13.5], 0), ("d", DCSC, [4.5, 1.8, 3.6], 0)], pv,
+             ymax=20, ylabel="clean logs: % of predictions on the step that is later planted", hlines=[(12.1, PURPLE, "random")])
+        legend(d, 300, 200, [("AAO#", AAON), ("DCS", DCSC)], size=26)
         return
     a = 1.0 if k > 2 else p
     text(d, (110, 205), "Gold step is in the DCS list but not ranked first:", 34, TXT, bold=True)
@@ -421,12 +407,12 @@ def s_why(d, k, p):
     def concl(a):
         box(d, (110, 760, 1810, 960), fill=mix(PANEL2, a), outline=mix(DCSC, a))
         text(d, (150, 790), "DCS errs too EARLY, not too late.", 40, mix(TXT, a), bold=True)
-        text(d, (150, 860), "CARR moves blame even earlier  →  the wrong direction for the errors that remain.", 32, mix(ORANGE, a))
+        text(d, (150, 860), "A provenance re-ranker that moves blame earlier changed almost nothing.", 32, mix(ORANGE, a))
     fade(d, 3, k, p, concl)
 
-LIMITS = ["Three small or mid-sized judges, one run each; a stronger judge may be less distracted, so the cascade gain of DCS may shrink as judges improve.",
-          "Planted errors are synthetic. The provenance graph is lexical. Judges see the correct final answer (benchmark default).",
-          "DCS-1 was not run on the cascades: list vs prompt as the source of robustness is still open."]
+LIMITS = ["Before-t* test, ablation and repeats: GPT-5.4-mini only; 65 logs. Lightweight judges by design; stronger judges may be less distracted.",
+          "Planted errors are synthetic and independent: they test distraction, not propagation, and are not yet checked by people.",
+          "DCS is a prompt, not a new method: the contribution is the two-sided test and what it reveals."]
 def bullets(d, k, p, items, y0=240, size=36, colr=DCSC, numbered=False, start=0):
     y = y0
     for i, s in enumerate(items):
@@ -442,9 +428,9 @@ def bullets(d, k, p, items, y0=240, size=36, colr=DCSC, numbered=False, start=0)
 def s_limits(d, k, p): bullets(d, k, p, LIMITS, colr=AAON)
 
 TAKE = ["Number the steps: free, +16 to +19 points for the standard baseline.",
-        "Test attribution with a planted later error: plain judges blame it in up to half of the logs.",
-        "Scored candidates + earliest-error definition: more accurate and much harder to distract, in one call.",
-        "Design re-rankers for the errors that remain: for DCS, blame placed too early."]
+        "Lightweight judges are strongly drawn to a planted error; where it sits decides how they fail.",
+        "An earliest-error prompt resists later errors but falls for earlier ones just as often.",
+        "Test attribution with errors planted on both sides of t*, with and without the correct answer."]
 def s_takeaways(d, k, p):
     if k == 5:
         a = p
@@ -454,7 +440,7 @@ def s_takeaways(d, k, p):
     bullets(d, k, p, TAKE, y0=240, size=38, numbered=True, start=1)
 
 DRAW = {"title": s_title, "problem": s_problem, "propagate": s_propagate, "bench": s_bench, "numbering": s_numbering,
-        "dcs": s_dcs, "clean": s_clean, "cascade": s_cascade, "cascres": s_cascres, "carr": s_carr, "why": s_why,
+        "dcs": s_dcs, "clean": s_clean, "cascade": s_cascade, "cascres": s_cascres, "pre": s_pre, "why": s_why,
         "limits": s_limits, "takeaways": s_takeaways}
 
 def draw(scene, k, p):

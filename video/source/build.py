@@ -1,4 +1,4 @@
-import sys, os, subprocess, numpy as np, soundfile as sf
+import sys, os, subprocess, hashlib, numpy as np, soundfile as sf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from script import SCENES
 from render import draw
@@ -13,7 +13,7 @@ SUB = [("G P T", "GPT"), ("D C S", "DCS"), ("Open A I A P I", "OpenAI API"), ("L
 beats = []
 for s in SCENES:
     for i, b in enumerate(s["beats"]):
-        fn = f"tts/{s['id']}_{i}_{VOICE}_{SPEED}.wav"
+        fn = f"tts/{s['id']}_{i}_{VOICE}_{SPEED}_{hashlib.sha1(b.encode()).hexdigest()[:10]}.wav"  # keyed by text
         if not os.path.exists(fn):
             a, sr = k.create(b, voice=VOICE, speed=SPEED, lang="en-us"); sf.write(fn, a, sr)
         a, sr = sf.read(fn); assert sr == SR

@@ -1,6 +1,6 @@
 # Explainer video
 
-- `carma_explainer.mp4`: 10.5 min, 1080p, voice-over with an embedded English subtitle track.
+- `carma_explainer.mp4`: 10.9 min, 1080p, voice-over with an embedded English subtitle track.
 - `carma_explainer.srt`: the same subtitles as a separate file (for YouTube etc.).
 
 ## Rebuild (Linux)
