@@ -139,70 +139,74 @@ DCS is far less distracted: twenty-three percent for GPT, five percent for Minis
 On the cascaded logs, DCS beats the numbered baseline on every judge: by nineteen point eight points for GPT, twenty-five point two for Ministral, and thirteen point five for Nemo. All three hold after Holm correction, and the pattern holds over three runs. Interestingly, DCS one, with a single candidate, is distracted like the baseline, fifty-four percent. So far, DCS looks robust.
 
 36
-00:07:54,660 --> 00:08:04,409
-But a one-sided test can mislead. So we planted the error before the decisive step instead, on sixty-five logs, with GPT five point four mini.
+00:07:54,660 --> 00:08:05,177
+But a one-sided test can mislead. So we planted the error before the decisive step instead, on sixty-five logs. The chart shows GPT five point four mini.
 
 37
-00:08:05,180 --> 00:08:17,639
+00:08:05,940 --> 00:08:18,399
 Now the picture flips. The numbered baseline names the planted earlier step in sixty-three point one percent of logs. DCS names it in sixty-four point six percent. That is no difference at all.
 
 38
-00:08:18,420 --> 00:08:30,196
+00:08:19,180 --> 00:08:30,956
 DCS accuracy collapses from thirty-five point four to seven point seven percent. So its robustness to later errors was a preference for early steps, not better reading of causes.
 
 39
-00:08:30,980 --> 00:08:47,108
+00:08:31,740 --> 00:08:47,868
 DCS one, with a single candidate, is the least distracted here, at forty-four point six percent. Moving from one candidate to a ranked list moves blame earlier on both sides. None of the one-call judges we tested is robust on both sides.
 
 40
-00:08:48,460 --> 00:08:59,575
-The clean logs tell the same story. On clean logs, DCS picks the step that we later plant in only two to five percent of cases, which is below the twelve percent of random guessing.
+00:08:48,620 --> 00:09:05,708
+The two Mistral judges agree. DCS names the earlier planted step in fifty-five point four and sixty percent of logs, against sixty-one point five and fifty-five point four percent for the baseline, and its accuracy falls to three point one and six point two percent.
 
 41
-00:09:00,340 --> 00:09:03,604
-And when DCS is wrong, the direction is lopsided.
+00:09:07,060 --> 00:09:18,175
+The clean logs tell the same story. On clean logs, DCS picks the step that we later plant in only two to five percent of cases, which is below the twelve percent of random guessing.
 
 42
-00:09:04,380 --> 00:09:21,745
-Look at the logs where the right step is in the DCS list but not ranked first. For GPT five point four mini, the right step comes after the top candidate in forty cases, and before it in only three. Ministral shows fifty-three versus four, and Nemo forty-one versus thirteen.
+00:09:18,940 --> 00:09:22,204
+And when DCS is wrong, the direction is lopsided.
 
 43
-00:09:22,500 --> 00:09:37,604
-So DCS mostly errs too early. Its earliest-error definition counters the late preference of plain judges, and then overshoots. This is also why a provenance re-ranker we tried, which moves blame even earlier, changed almost nothing.
+00:09:22,980 --> 00:09:40,345
+Look at the logs where the right step is in the DCS list but not ranked first. For GPT five point four mini, the right step comes after the top candidate in forty cases, and before it in only three. Ministral shows fifty-three versus four, and Nemo forty-one versus thirteen.
 
 44
-00:09:38,980 --> 00:09:54,553
-Some limitations. The before-step test, the ablation and the repeated runs use only GPT five point four mini, and the before-step set has sixty-five logs. We use lightweight judges by design, and stronger judges may be less distracted.
+00:09:41,100 --> 00:09:56,204
+So DCS mostly errs too early. Its earliest-error definition counters the late preference of plain judges, and then overshoots. This is also why a provenance re-ranker we tried, which moves blame even earlier, changed almost nothing.
 
 45
-00:09:55,340 --> 00:10:03,468
-The planted errors are synthetic and independent, so they test distraction, not propagation, and they have not yet been checked by people.
+00:09:57,580 --> 00:10:13,239
+Some limitations. DCS one, the ablation and the repeated runs use only GPT five point four mini, and the before-step set has sixty-five logs. We use lightweight judges by design, and stronger judges may be less distracted.
 
 46
-00:10:04,220 --> 00:10:10,620
-And DCS is a prompt, not a new method. The contribution is the two-sided test and what it reveals.
+00:10:14,020 --> 00:10:22,148
+The planted errors are synthetic and independent, so they test distraction, not propagation, and they have not yet been checked by people.
 
 47
-00:10:11,980 --> 00:10:13,537
-To sum up, four takeaways.
+00:10:22,900 --> 00:10:29,300
+And DCS is a prompt, not a new method. The contribution is the two-sided test and what it reveals.
 
 48
-00:10:14,300 --> 00:10:20,124
-One: number the steps. It costs nothing, and adds sixteen to nineteen points to the standard baseline.
+00:10:30,660 --> 00:10:32,217
+To sum up, four takeaways.
 
 49
-00:10:20,900 --> 00:10:26,511
-Two: lightweight judges are strongly drawn to a planted error, and where it sits decides how they fail.
+00:10:32,980 --> 00:10:38,804
+One: number the steps. It costs nothing, and adds sixteen to nineteen points to the standard baseline.
 
 50
-00:10:27,300 --> 00:10:37,860
-Three: an earliest-error prompt resists later errors but falls for earlier ones just as often. Much of what looks like better attribution is a shift in position preference.
+00:10:39,580 --> 00:10:45,191
+Two: lightweight judges are strongly drawn to a planted error, and where it sits decides how they fail.
 
 51
-00:10:38,620 --> 00:10:45,959
-Four: test attribution methods with errors planted on both sides of the decisive step, and with and without the correct answer.
+00:10:45,980 --> 00:10:56,540
+Three: an earliest-error prompt resists later errors but falls for earlier ones just as often. Much of what looks like better attribution is a shift in position preference.
 
 52
-00:10:46,740 --> 00:10:53,439
+00:10:57,300 --> 00:11:04,639
+Four: test attribution methods with errors planted on both sides of the decisive step, and with and without the correct answer.
+
+53
+00:11:05,420 --> 00:11:12,119
 Thanks for watching. Every number in this video is generated by script from the logged runs in our repository.
 
