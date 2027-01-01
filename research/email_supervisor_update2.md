@@ -4,7 +4,7 @@
 
 Dear Dr. Akhtar,
 
-I ran the experiments from your comments. The revised paper and an updated 11-minute video are attached. The repository has all code and logs: https://github.com/umarfarooq478/traid-mas (branch ccr-3210b5ee-os04am).
+I ran the experiments from your comments. The revised paper is attached. The repository has all code and logs: https://github.com/umarfarooq478/traid-mas (branch ccr-3210b5ee-os04am).
 
 The key result came from your comment 4. We planted the error *before* the decisive step instead of after it (65 logs):
 
@@ -35,4 +35,4 @@ Umar
 
 ## WhatsApp (short)
 
-Assalam o Alaikum Dr. Akhtar. I've emailed the revised paper and an updated 11-minute video. Your before-step check was decisive: DCS is pulled to earlier errors as much as the baseline is to later ones. So I reframed the paper as an analysis of position bias for the Interpretability track. Please let me know whether you'd vouch for Jan 4 or prefer the next cycle.
+Assalam o Alaikum Dr. Akhtar. I've emailed the revised paper. Your before-step check was decisive: DCS is pulled to earlier errors as much as the baseline is to later ones. So I reframed the paper as an analysis of position bias for the Interpretability track. Please let me know whether you'd vouch for Jan 4 or prefer the next cycle.
