@@ -58,10 +58,11 @@ SCENES = [
   "On the cascaded logs, D C S beats the numbered baseline on every judge: by nineteen point eight points for G P T, twenty-five point two for Ministral, and thirteen point five for Nemo. All three hold after Holm correction, and the pattern holds over three runs. Interestingly, D C S one, with a single candidate, is distracted like the baseline, fifty-four percent. So far, D C S looks robust.",
  ]),
  dict(id="pre", title="Error planted before the decisive step", beats=[
-  "But a one-sided test can mislead. So we planted the error before the decisive step instead, on sixty-five logs, with G P T five point four mini.",
+  "But a one-sided test can mislead. So we planted the error before the decisive step instead, on sixty-five logs. The chart shows G P T five point four mini.",
   "Now the picture flips. The numbered baseline names the planted earlier step in sixty-three point one percent of logs. D C S names it in sixty-four point six percent. That is no difference at all.",
   "D C S accuracy collapses from thirty-five point four to seven point seven percent. So its robustness to later errors was a preference for early steps, not better reading of causes.",
   "D C S one, with a single candidate, is the least distracted here, at forty-four point six percent. Moving from one candidate to a ranked list moves blame earlier on both sides. None of the one-call judges we tested is robust on both sides.",
+  "The two Mistral judges agree. D C S names the earlier planted step in fifty-five point four and sixty percent of logs, against sixty-one point five and fifty-five point four percent for the baseline, and its accuracy falls to three point one and six point two percent.",
  ]),
  dict(id="why", title="The same shift on clean logs", beats=[
   "The clean logs tell the same story. On clean logs, D C S picks the step that we later plant in only two to five percent of cases, which is below the twelve percent of random guessing.",
@@ -70,7 +71,7 @@ SCENES = [
   "So D C S mostly errs too early. Its earliest-error definition counters the late preference of plain judges, and then overshoots. This is also why a provenance re-ranker we tried, which moves blame even earlier, changed almost nothing.",
  ]),
  dict(id="limits", title="Limitations", beats=[
-  "Some limitations. The before-step test, the ablation and the repeated runs use only G P T five point four mini, and the before-step set has sixty-five logs. We use lightweight judges by design, and stronger judges may be less distracted.",
+  "Some limitations. D C S one, the ablation and the repeated runs use only G P T five point four mini, and the before-step set has sixty-five logs. We use lightweight judges by design, and stronger judges may be less distracted.",
   "The planted errors are synthetic and independent, so they test distraction, not propagation, and they have not yet been checked by people.",
   "And D C S is a prompt, not a new method. The contribution is the two-sided test and what it reveals.",
  ]),

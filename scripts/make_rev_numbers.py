@@ -40,6 +40,23 @@ for a, b, k in [("aao_idx", "dcs", "aaoidx-dcs"), ("aao_idx", "dcs1", "aaoidx-dc
     x, y, p = mcnemar(dr[a], dr[b]); M[f"pre-dr-{k}-p"] = fp(p); M[f"pre-dr-{k}-aonly"] = str(x); M[f"pre-dr-{k}-bonly"] = str(y)
     x, y, p = mcnemar(acc[a], acc[b]); M[f"pre-acc-{k}-p"] = fp(p); M[f"pre-acc-{k}-aonly"] = str(x); M[f"pre-acc-{k}-bonly"] = str(y)
 
+# --- errors planted before t*, Mistral judges (AAO# and DCS, one run each)
+for j, model in [("m14", "ministral-14b-latest"), ("nemo", "open-mistral-nemo")]:
+    Gj = ROOT / "results" / model
+    Lj = lambda name, key=lambda t: t: {key(json.loads(l)["tid"]): json.loads(l) for l in (Gj / name).read_text().splitlines()}
+    ja, jd = {}, {}
+    for m in ["aao_idx", "dcs"]:
+        c = Lj(f"orig_alg_{m}_gt1_L0.jsonl"); p = Lj(f"cascade_pre_alg_{m}_gt1_L0.jsonl", lambda t: t.replace("-pre/", "/"))
+        ids = [t for t in pre if t in c and t in p]; n = len(ids)
+        ja[m] = {t: p[t]["step"] == p[t]["gold_step"] for t in ids}
+        jd[m] = {t: p[t]["step"] == pre[t][0] for t in ids}
+        M[f"pre-{j}-{m}-n"] = str(n)
+        M[f"pre-{j}-{m}-acc_orig"] = pct(sum(c[t]["step"] == c[t]["gold_step"] for t in ids), n)
+        M[f"pre-{j}-{m}-acc_pre"] = pct(sum(ja[m].values()), n)
+        M[f"pre-{j}-{m}-dr_pre"] = pct(sum(jd[m].values()), n)
+    x, y, pv = mcnemar(jd["aao_idx"], jd["dcs"]); M[f"pre-{j}-dr-aaoidx-dcs-p"] = fp(pv)
+    x, y, pv = mcnemar(ja["aao_idx"], ja["dcs"]); M[f"pre-{j}-acc-aaoidx-dcs-p"] = fp(pv)
+
 # --- DCS-1 on CARMA-Cascade (errors after t*)
 cas = {x["tid"]: x["extra_error_steps"][0] for x in json.loads((ROOT / "data/cascade/alg_seed0.json").read_text())}
 cd = {}

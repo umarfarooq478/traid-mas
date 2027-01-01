@@ -20,10 +20,10 @@ Other comments addressed:
 - **#13:** Without the correct answer, the methods end up about equal (42.1 / 42.9 / 43.7%).
 - **#3:** Ablation: the earliest-error definition gives most of the gain on clean logs; the propagation warning adds nothing.
 - **#12:** Three runs of the main settings; the results hold.
+- **Mistral judges on the before-step set:** same pattern (DCS names the earlier error in 55.4% and 60.0% of logs vs 61.5% and 55.4% for the baseline).
 
 Still open:
 
-- **Mistral judges on the before-step set:** running now.
 - **#6 human check of the planted errors:** I suggest the two co-authors check 50 rewrites.
 - **#10 other baselines, #5 propagating errors, #14 more datasets.**
 
